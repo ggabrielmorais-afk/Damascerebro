@@ -38,6 +38,7 @@ svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-widt
 .busca input { width: 100%; height: 34px; border: 1px solid var(--borda); background: var(--bg); border-radius: 9px;
                padding: 0 32px 0 33px; font-size: 13px; outline: none; }
 .busca input::placeholder { color: var(--mudo); }
+.busca input::-webkit-search-cancel-button { display: none; }
 .busca input:focus { border-color: var(--acento); background: var(--painel); box-shadow: 0 0 0 3px var(--acento-bg); }
 .busca .limpar { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: 0;
                  background: transparent; color: var(--mudo); border-radius: 6px; cursor: pointer; display: none; place-items: center; }
@@ -203,6 +204,41 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
 #toast.erro { background: var(--erro); color: #fff; }
 #toast.on { display: block; }
 
+/* ---- edição de nome e termos ---- */
+.editar { cursor: pointer; }
+.tile .editar { position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 7px; background: rgba(255,255,255,.94); color: #4a4d5c;
+                display: none; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.card:hover .tile .editar, .card:focus .tile .editar { display: grid; }
+.tile .editar:hover { background: var(--acento-solido); color: #fff; }
+.linha .editar { width: 26px; height: 26px; border-radius: 7px; display: none; place-items: center; color: var(--mudo); }
+.linha:hover .editar, .linha:focus .editar { display: grid; }
+.linha .editar:hover { background: var(--acento-bg); color: var(--acento-fg); }
+.btn-ic { flex: none; width: 28px; height: 28px; border: 1px solid var(--borda); border-radius: 7px; background: var(--painel); cursor: pointer; display: grid; place-items: center; color: var(--mudo); padding: 0; }
+.btn-ic:hover { border-color: var(--acento); color: var(--acento-fg); }
+.btn.peq { height: 28px; padding: 0 10px; font-size: 12px; }
+.msg.aviso { color: var(--aviso-fg); }
+.msg.aviso .fix { border-color: var(--aviso-fg); color: var(--aviso-fg); }
+.cab-edit { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.cab-edit .mini { position: relative; flex: none; width: 56px; height: 56px; border-radius: 9px; background: var(--tile); border: 1px solid var(--tile-borda); overflow: hidden; isolation: isolate; }
+.cab-edit .mini img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; mix-blend-mode: multiply; }
+.cab-edit .t { min-width: 0; }
+.cab-edit .t b { display: block; font-size: 12px; word-break: break-word; }
+.cab-edit .t span { display: block; font-size: 11px; color: var(--mudo); word-break: break-word; }
+.termos { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; border: 1px solid var(--borda); background: var(--bg); border-radius: 8px; padding: 5px 6px; min-height: 34px; }
+.termos:focus-within { border-color: var(--acento); background: var(--painel); box-shadow: 0 0 0 3px var(--acento-bg); }
+.termos input { flex: 1; min-width: 110px; border: 0; background: transparent; outline: none; height: 22px; padding: 0 4px; }
+.ct { display: inline-flex; align-items: center; gap: 2px; background: var(--acento-bg); color: var(--acento-fg); border-radius: 6px; padding: 2px 3px 2px 8px; font-size: 11.5px; }
+.ct button { border: 0; background: transparent; color: inherit; cursor: pointer; width: 18px; height: 18px; border-radius: 4px; padding: 0; font-size: 14px; line-height: 1; }
+.ct button:hover { background: rgba(0,0,0,.12); }
+.nota-edit { font-size: 11.5px; padding: 8px 10px; border-radius: 8px; background: var(--aviso-bg); color: var(--aviso-fg); }
+.cat-lin { display: flex; gap: 8px; align-items: center; background: var(--painel); border: 1px solid var(--borda); border-radius: 9px; padding: 7px 8px; margin-bottom: 6px; }
+.cat-lin .c { flex: 1; min-width: 0; }
+.cat-lin input { width: 100%; height: 30px; border: 1px solid var(--borda); background: var(--bg); border-radius: 7px; padding: 0 9px; outline: none; }
+.cat-lin input:focus { border-color: var(--acento); background: var(--painel); box-shadow: 0 0 0 3px var(--acento-bg); }
+.cat-lin .info { font-size: 10.5px; color: var(--aviso-fg); margin-top: 3px; min-height: 0; }
+.cat-lin .info:empty { display: none; }
+.cam-aud-z { z-index: 25; }
+
 /* =====================================================================
    PREVIEW-ONLY (não vai pro plugin): barra de teste e moldura da janela
    ===================================================================== */
@@ -242,6 +278,8 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
       <option value="nada">Nada selecionado</option>
     </select>
   </span>
+  <span class="grp" title="No plugin isso vira o arquivo ajustes_&lt;nome&gt;.json na pasta do catálogo. Aqui fica guardado só neste navegador.">Ajustes: <b id="pv-aj-n">0</b>
+    <button id="pv-aj-baixar">Baixar ajustes.json</button><button id="pv-aj-limpar">Limpar</button></span>
   <input type="file" id="pv-dir" webkitdirectory multiple style="display:none">
   <input type="file" id="pv-json" accept=".json,application/json" style="display:none">
 </div>
@@ -281,6 +319,7 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
       <button data-acao="abrir">Abrir pasta no Explorer</button>
       <button data-acao="atualizar">Atualizar lista</button>
       <button data-acao="update">Verificar atualização do plugin</button>
+      <button data-acao="categorias">Renomear categorias…</button>
       <button data-acao="tema" id="menu-tema">Modo noturno</button>
     </div>
   </div>
@@ -336,10 +375,58 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
       <div id="a-corpo"></div>
     </div>
     <div class="cam-pe">
-      <span class="falta">Nada é movido, renomeado ou apagado aqui.</span>
+      <span class="falta">Nenhum arquivo é movido, renomeado ou apagado. “Editar” muda só nome, seção e termos na Biblioteca.</span>
       <button class="btn" id="a-copiar">Copiar lista</button>
       <button class="btn" id="a-voltar">Voltar</button>
     </div>
+  </div>
+
+  <!-- camada: editar nome e termos de um bloco -->
+  <div class="camada cam-aud-z" id="cam-edit" role="dialog" aria-label="Editar nome e termos do bloco">
+    <div class="cam-topo"><h2>Editar nome e termos</h2><span class="tag alerta" id="x-ajustado" style="display:none">editado</span>
+      <button class="fechar" id="x-fechar" aria-label="Fechar"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="cam-corpo">
+      <div class="cab-edit"><span class="mini" id="x-mini"></span><div class="t"><b id="x-arq"></b><span id="x-orig"></span></div></div>
+      <div class="passo" id="p-xnome">
+        <h3><span class="bola" id="b-xnome">1</span>Nome na Biblioteca</h3>
+        <div class="campo"><input id="x-nome" type="text" autocomplete="off" spellcheck="false"><span class="suf" id="x-suf" style="display:none"></span></div>
+        <div class="msg" id="m-xnome"></div>
+        <div class="dica" id="d-xnome"></div>
+      </div>
+      <div class="passo" id="p-xsec">
+        <h3><span class="bola" id="b-xsec">2</span>Seção do Memorial</h3>
+        <div class="secoes" id="x-secoes"></div>
+        <div class="dica" id="d-xsec"></div>
+      </div>
+      <div class="passo" id="p-xcat">
+        <h3><span class="bola" id="b-xcat">3</span>Categoria</h3>
+        <div class="campo"><input id="x-cat" type="text" list="f-cats" autocomplete="off" placeholder="Ex.: Balcões"></div>
+        <div class="dica" id="d-xcat"></div>
+      </div>
+      <div class="passo" id="p-xter">
+        <h3><span class="bola" id="b-xter">4</span>Termos de busca (apelidos)</h3>
+        <div class="termos" id="x-termos"><input id="x-termo" type="text" autocomplete="off" placeholder="Digite e tecle Enter"></div>
+        <div class="dica">Palavras que também acham este bloco na busca. Ex.: <b>bancada</b>, <b>recepção</b>. O nome antigo continua achando o bloco.</div>
+      </div>
+      <div class="nota-edit">Isso muda só como o bloco aparece e é achado na Biblioteca. O arquivo <b>.skp</b> e o nome que o Memorial conta <b>não mudam</b>.</div>
+    </div>
+    <div class="cam-pe">
+      <button class="btn" id="x-restaurar" style="display:none" title="Desfaz os ajustes deste bloco">Restaurar</button>
+      <span class="falta" id="x-falta"></span>
+      <button class="btn" id="x-cancelar">Cancelar</button>
+      <button class="btn ok" id="x-ok" disabled>Salvar</button>
+    </div>
+  </div>
+
+  <!-- camada: renomear categorias -->
+  <div class="camada" id="cam-cat" role="dialog" aria-label="Renomear categorias">
+    <div class="cam-topo"><h2>Renomear categorias</h2>
+      <button class="fechar" id="c-fechar" aria-label="Fechar"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="cam-corpo">
+      <p class="aud-nota">Muda o termo em todos os blocos da categoria. Se o novo nome já existir, as duas juntam. Não mexe nos arquivos.</p>
+      <div id="c-lista"></div>
+    </div>
+    <div class="cam-pe"><span class="falta"></span><button class="btn" id="c-voltar">Voltar</button></div>
   </div>
 
   <div id="toast" role="status"></div>
@@ -375,7 +462,7 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
   var RE_MED = /(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*(\d+(?:[.,]\d+)?))?\s*(cm|m)?(?![\wÀ-ÿ])/i;
   var RE_MED_UNID = /(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*(\d+(?:[.,]\d+)?))?\s*(cm|m)(?![\wÀ-ÿ])/i;
 
-  var E = { blocos: [], aba: -1, q: "", meus: false, leves: false, vista: "grade", pasta: "", versao: "", erro: "", semIndice: false, aud: null, audAba: "sem" };
+  var E = { manterScroll: null, blocos: [], aba: -1, q: "", meus: false, leves: false, vista: "grade", pasta: "", versao: "", erro: "", semIndice: false, aud: null, audAba: "sem" };
   var F = null; // estado do formulário
   var $ = function (id) { return document.getElementById(id); };
   var app = $("app"), campoQ = $("q");
@@ -397,6 +484,8 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
     return (s.indexOf(".") >= 0 || v < 10) ? v * 100 : v;
   }
   var ICONE_ALERTA = '<svg class="i" viewBox="0 0 16 16"><path d="M8 2.2L14.5 13.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.1"/></svg>';
+  var ICONE_EDITAR = '<span class="editar" data-edit title="Editar nome e termos (F2)"><svg class="i" viewBox="0 0 16 16"><path d="M10.5 2.5l3 3L6 13l-3.5.5L3 10z"/></svg></span>';
+  var ICONE_LAPIS = '<svg class="i" viewBox="0 0 16 16"><path d="M10.5 2.5l3 3L6 13l-3.5.5L3 10z"/></svg>';
   var ICONE_OK = '<svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
 
   /* ---------- normalização de cada bloco ---------- */
@@ -443,16 +532,20 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
     } else if (doCampo && doCampo.cm.length >= 2) {
       destaque = fmtM(doCampo.cm[0]) + " × " + fmtM(doCampo.cm[1]) + " m";
     }
+    var sufNome = (doNome && doNome.cru.length >= 2) ? destaque.replace(" × ", " x ") : "";
+    var termos = Array.isArray(b.termos) ? b.termos : [];
     var exibido = limparNome(nomeOrig, mob);
     var secTxt = si >= 0 ? SECOES[si].longo + " " + SECOES[si].nome : "";
     var medidas = [];
     dims.forEach(function (v) { medidas.push(String(Math.round(v)), fmtM(v)); });
-    var hay = sem_acento([nomeOrig, base, b.categoria, secTxt, b.medida, medidas.join(" "), destaque, b.adicionado_por].join(" "));
+    var hay = sem_acento([nomeOrig, base, b.categoria, secTxt, b.medida, medidas.join(" "), destaque, b.adicionado_por,
+                          termos.join(" "), b.original ? b.original.nome : ""].join(" "));
     return {
       arquivo: arq, nomeOrig: nomeOrig, nome: exibido, secao: b.secao || "", si: si, inferida: inferida, categoria: b.categoria || "",
       dims: dims, destaque: mob ? destaque : "", completa: completa || (doNome ? doNome.cru.join(" × ") + " " + (doNome.un || "m") : ""),
       tamanho: typeof b.tamanho === "number" ? b.tamanho : null, img: b.img || null, meu: !!b.meu, autor: b.adicionado_por || "",
-      busca: hay, ordem: sem_acento(exibido) + "|" + arq
+      busca: hay, ordem: sem_acento(exibido) + "|" + arq,
+      termos: termos, original: b.original || null, ajustado: !!b.ajustado, sufNome: sufNome
     };
   }
 
@@ -507,7 +600,7 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
     var img = b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy" decoding="async">' : '<span class="sem-img">sem imagem</span>';
     var tag = E.aba < 0 && b.si >= 0 ? '<span class="sec-tag" title="Seção ' + (b.si + 1) + ": " + esc(SECOES[b.si].longo) + '">' + (b.si + 1) + "</span>" : "";
     return '<button class="card" data-a="' + esc(b.arquivo) + '" title="' + esc(b.arquivo + (b.completa ? "  ·  " + b.completa : "")) + '">' +
-      '<span class="tile">' + img + tag + badgePeso(b) + "</span>" +
+      '<span class="tile">' + img + tag + badgePeso(b) + ICONE_EDITAR + "</span>" +
       '<span class="nome">' + esc(b.nome) + "</span>" +
       '<span class="meta">' + (b.destaque ? '<span class="med">' + esc(b.destaque) + "</span>" : "") + autorTxt(b) + "</span></button>";
   }
@@ -518,7 +611,7 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
       '<span class="mini">' + img + "</span>" +
       '<span class="corpo"><span class="nome">' + esc(b.nome) + '</span><span class="sub">' + esc(sub) + "</span></span>" +
       '<span class="dir">' + (b.destaque ? '<span class="med">' + esc(b.destaque) + "</span>" : "") + badgePeso(b) +
-      (E.aba < 0 && b.si >= 0 ? '<span class="sec-n" title="' + esc(SECOES[b.si].longo) + '">' + (b.si + 1) + "</span>" : "") + "</span></button>";
+      (E.aba < 0 && b.si >= 0 ? '<span class="sec-n" title="' + esc(SECOES[b.si].longo) + '">' + (b.si + 1) + "</span>" : "") + ICONE_EDITAR + "</span></button>";
   }
 
   function render(rolarTopo) {
@@ -589,13 +682,20 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
   $("v-lista").addEventListener("click", function () { definirVista("lista"); });
   $("conteudo").addEventListener("click", function (e) {
     if (e.target.id === "limpar-tudo") { campoQ.value = ""; E.q = ""; E.meus = false; E.leves = false; E.aba = -1; render(true); campoQ.focus(); return; }
+    var ed = e.target.closest("[data-edit]");
+    if (ed) { var cc = ed.closest("[data-a]"); if (cc) abrirEdicao(cc.getAttribute("data-a")); return; }
     var c = e.target.closest("[data-a]"); if (c) inserir(c);
+  });
+  $("conteudo").addEventListener("contextmenu", function (e) {
+    var c = e.target.closest("[data-a]"); if (!c) return;
+    e.preventDefault(); abrirEdicao(c.getAttribute("data-a"));
   });
   campoQ.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") { var p = $("conteudo").querySelector("[data-a]"); if (p) { e.preventDefault(); p.focus(); } }
   });
   $("conteudo").addEventListener("keydown", function (e) {
     var el = document.activeElement; if (!el || !el.hasAttribute("data-a")) return;
+    if (e.key === "F2") { e.preventDefault(); abrirEdicao(el.getAttribute("data-a")); return; }
     if (e.key === "ArrowUp" && el === $("conteudo").querySelector("[data-a]")) { e.preventDefault(); campoQ.focus(); return; }
     var todos = Array.prototype.slice.call($("conteudo").querySelectorAll("[data-a]")), i = todos.indexOf(el), n = null;
     if (e.key === "ArrowRight") n = todos[i + 1];
@@ -617,18 +717,21 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
     else if (a === "abrir") sketchup.abrir_pasta();
     else if (a === "atualizar") sketchup.pronto();
     else if (a === "update") sketchup.verificar_atualizacao();
+    else if (a === "categorias") { renderCategorias(); $("cam-cat").classList.add("aberta"); }
     else if (a === "tema") window.trocarTema();
   });
   document.addEventListener("click", function (e) { if (!e.target.closest("#menu")) menu(false); });
 
   /* ---------- camadas ---------- */
-  function camadaAberta() { return $("cam-form").classList.contains("aberta") || $("cam-aud").classList.contains("aberta"); }
+  var CAMADAS = ["cam-form", "cam-aud", "cam-edit", "cam-cat"];
+  function camadaAberta() { return CAMADAS.some(function (id) { return $(id).classList.contains("aberta"); }); }
   function fecharCamadas() {
-    $("cam-form").classList.remove("aberta"); $("cam-aud").classList.remove("aberta"); F = null; campoQ.focus();
+    CAMADAS.forEach(function (id) { $(id).classList.remove("aberta"); }); F = null; X = null; campoQ.focus();
   }
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if ($("menu").classList.contains("aberto")) { menu(false); return; }
+    if ($("cam-edit").classList.contains("aberta")) { fecharEdicao(); return; }
     if (camadaAberta()) { fecharCamadas(); return; }
     if (E.q) { campoQ.value = ""; E.q = ""; render(true); }
   });
@@ -641,7 +744,39 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
   /* =====================================================================
      + ADICIONAR BLOCO (validação guiada)
      ===================================================================== */
-  var RE_CHARS = /[\\\/:*?"<>|#]/g;
+  var RE_CHARS = /[\\\/:*?"<>|#]/g, RE_CHARS_T = /[\\\/:*?"<>|#]/;
+
+  // Regras de nome, iguais no "+ Adicionar bloco" e no "Editar". sufixo = medida fixa do Mobiliário ("" se não tem).
+  // o: { tocou, campo, depois, editando, existe(final), existeMsg(final), outroIgual(final) }
+  function checarNome(raw, s, sufixo, o) {
+    var mob = s === IDX_MOB, nome = String(raw).replace(/\s+/g, " ").trim(), n = { ok: false, msg: "", fix: null, aviso: "" };
+    function fix(rot, fn) { return { rot: rot, fn: fn, campo: o.campo, depois: o.depois }; }
+    if (!nome) { n.msg = o.tocou ? "Falta o nome do bloco." : ""; return n; }
+    if (RE_CHARS_T.test(nome)) {
+      n.msg = "Estes caracteres não podem ir no nome do arquivo: \\ / : * ? \" < > | #";
+      n.fix = fix("Tirar", function (v) { return v.replace(RE_CHARS, ""); });
+      return n;
+    }
+    if (/\(\d+\)|#\d+/.test(nome)) {
+      var suf = (nome.match(/\(\d+\)|#\d+/) || [""])[0];
+      n.msg = "Tire o “" + suf + "”: ele marca uma cópia, não um bloco novo.";
+      n.fix = fix("Tirar " + suf, function (v) { return v.replace(/\s*(\(\d+\)|#\d+)/g, ""); });
+      return n;
+    }
+    if (s >= 0 && RE_MED_UNID.test(nome) && (!mob || sufixo)) {
+      var msgMed = mob ? "A medida entra sozinha no fim do nome (" + sufixo + "). Tire a que você digitou." : "Medida no nome só vale em Mobiliário. Tire do nome.";
+      var f = fix("Tirar medida", function (v) { return v.replace(new RegExp(RE_MED_UNID.source, "ig"), "").replace(/\s{2,}/g, " ").trim(); });
+      if (o.editando && !mob) { n.aviso = msgMed; n.fix = f; } // nome antigo: avisa, não bloqueia
+      else { n.msg = msgMed; n.fix = f; return n; }
+    }
+    if (nome.length < 2) { n.msg = "Nome curto demais."; return n; }
+    var final = nome + (sufixo ? " " + sufixo : "");
+    if (final.length > 100) { n.msg = "Nome comprido demais (" + final.length + " de 100 letras)."; return n; }
+    if (o.existe && o.existe(final)) { n.msg = o.existeMsg(final); return n; }
+    n.ok = true; n.final = final;
+    if (!n.aviso && o.outroIgual && o.outroIgual(final)) n.aviso = "Já existe outro bloco com este nome na Biblioteca.";
+    return n;
+  }
 
   function dimsForm() { return F.girar ? [F.dims[1], F.dims[0], F.dims[2]] : F.dims; }
   function sufixoMedida() { var d = dimsForm(); return fmtM(d[0]) + " x " + fmtM(d[1]) + " m"; }
@@ -658,28 +793,11 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
     // 1. seção
     st.sec = s >= 0 ? { ok: true } : { ok: false, msg: F.tocou.sec ? "Escolha uma das 7 seções." : "" };
     // 2. nome
-    var n = { ok: false, msg: "", fix: null };
-    if (!nome) { n.msg = F.tocou.nome ? "Falta o nome do bloco." : ""; }
-    else if (RE_CHARS.test(nome)) {
-      RE_CHARS.lastIndex = 0;
-      n.msg = "Estes caracteres não podem ir no nome do arquivo: \\ / : * ? \" < > | #";
-      n.fix = { rot: "Tirar", fn: function (v) { return v.replace(RE_CHARS, ""); } };
-    } else if (/\(\d+\)|#\d+/.test(nome)) {
-      var suf = (nome.match(/\(\d+\)|#\d+/) || [""])[0];
-      n.msg = "Tire o “" + suf + "”: ele marca uma cópia, não um bloco novo.";
-      n.fix = { rot: "Tirar " + suf, fn: function (v) { return v.replace(/\s*(\(\d+\)|#\d+)/g, ""); } };
-    } else if (s >= 0 && RE_MED_UNID.test(nome)) {
-      n.msg = mob ? "A medida entra sozinha no fim do nome (" + sufixoMedida() + "). Tire a que você digitou."
-                  : "Medida no nome só vale em Mobiliário. Tire do nome.";
-      n.fix = { rot: "Tirar medida", fn: function (v) { return v.replace(new RegExp(RE_MED_UNID.source, "ig"), "").replace(/\s{2,}/g, " ").trim(); } };
-    } else if (nome.length < 2) { n.msg = "Nome curto demais."; }
-    else {
-      var final = nome + (mob ? " " + sufixoMedida() : "");
-      if (final.length > 100) n.msg = "Nome comprido demais (" + final.length + " de 100 letras).";
-      else if (arquivosRaiz()[sem_acento(final + ".skp")]) n.msg = "Já existe “" + final + ".skp” no catálogo. Mude o nome (ex.: cor ou material).";
-      else { n.ok = true; n.final = final; }
-    }
-    st.nome = n;
+    st.nome = checarNome($("f-nome").value, s, mob ? sufixoMedida() : "", {
+      tocou: F.tocou.nome, campo: "f-nome", depois: atualizarForm,
+      existe: function (final) { return arquivosRaiz()[sem_acento(final + ".skp")]; },
+      existeMsg: function (final) { return "Já existe “" + final + ".skp” no catálogo. Mude o nome (ex.: cor ou material)."; }
+    });
     // 3. categoria
     var cat = $("f-cat").value.replace(/\s+/g, " ").trim();
     st.cat = cat ? (cat.length > 40 ? { ok: false, msg: "Categoria comprida demais." } : { ok: true, cat: cat }) : { ok: false, msg: F.tocou.cat ? "Escolha ou digite a categoria." : "" };
@@ -689,16 +807,18 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
     return st;
   }
 
+  var NUM_PASSO = { sec: 1, nome: 2, cat: 3, autor: 4, xnome: 1, xsec: 2, xcat: 3, xter: 4 };
   function pintarPasso(id, s) {
     var p = $("p-" + id), b = $("b-" + id), erro = !s.ok && !!s.msg;
     p.className = "passo" + (s.ok ? " certo" : (erro ? " erro" : ""));
-    b.innerHTML = s.ok ? ICONE_OK : (erro ? "!" : ({ sec: 1, nome: 2, cat: 3, autor: 4 })[id]);
-    var m = $("m-" + id); m.innerHTML = "";
-    if (s.msg) {
-      m.appendChild(document.createTextNode(s.msg));
+    b.innerHTML = s.ok ? ICONE_OK : (erro ? "!" : NUM_PASSO[id]);
+    var m = $("m-" + id), texto = s.msg || (s.ok && s.aviso) || "";
+    m.innerHTML = ""; m.className = "msg" + (!s.msg && texto ? " aviso" : "");
+    if (texto) {
+      m.appendChild(document.createTextNode(texto));
       if (s.fix) {
         var btn = document.createElement("button"); btn.className = "fix"; btn.type = "button"; btn.textContent = s.fix.rot;
-        btn.addEventListener("click", function () { var i = $("f-nome"); i.value = s.fix.fn(i.value); i.focus(); atualizarForm(); });
+        btn.addEventListener("click", function () { var i = $(s.fix.campo || "f-nome"); i.value = s.fix.fn(i.value); i.focus(); (s.fix.depois || atualizarForm)(); });
         m.appendChild(btn);
       }
     }
@@ -780,6 +900,157 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
   }
 
   /* =====================================================================
+     EDITAR NOME E TERMOS (por bloco) + RENOMEAR CATEGORIAS
+     Só muda como o bloco aparece e é achado na Biblioteca. O .skp e o nome que o
+     Memorial conta não são tocados. O plugin grava em ajustes_<nome>.json (um por
+     pessoa, como o meus_blocos_<nome>.json), via sketchup.salvar_ajuste(json).
+     ===================================================================== */
+  var X = null; // bloco em edição
+
+  function xAtual() {
+    var s = X.sec, mob = s === IDX_MOB;
+    var n = checarNome($("x-nome").value, s, mob ? X.sufMed : "", {
+      tocou: true, campo: "x-nome", depois: atualizarEdicao, editando: true,
+      outroIgual: function (final) {
+        var k = sem_acento(final);
+        return E.blocos.some(function (o) { return o.arquivo !== X.b.arquivo && sem_acento(String(o.nomeOrig).replace(/\.skp$/i, "")) === k; });
+      }
+    });
+    var cat = $("x-cat").value.replace(/\s+/g, " ").trim(), mud = {};
+    if (n.ok && n.final !== String(X.b.nomeOrig).replace(/\.skp$/i, "")) mud.nome = n.final;
+    if (s !== X.b.si) mud.secao = s >= 0 ? SECOES[s].nome : "";
+    if (cat !== X.b.categoria) mud.categoria = cat;
+    if (X.termos.join("|") !== X.b.termos.join("|")) mud.termos = X.termos.slice();
+    return { n: n, cat: cat, mud: mud, mudou: Object.keys(mud).length > 0 };
+  }
+
+  function renderTermos() {
+    var box = $("x-termos"), inp = $("x-termo");
+    Array.prototype.slice.call(box.querySelectorAll(".ct")).forEach(function (n) { box.removeChild(n); });
+    X.termos.forEach(function (t, i) {
+      var sp = document.createElement("span"); sp.className = "ct"; sp.appendChild(document.createTextNode(t));
+      var bt = document.createElement("button"); bt.type = "button"; bt.setAttribute("aria-label", "Tirar " + t); bt.textContent = "×";
+      bt.addEventListener("click", function () { X.termos.splice(i, 1); renderTermos(); atualizarEdicao(); });
+      sp.appendChild(bt); box.insertBefore(sp, inp);
+    });
+  }
+  function addTermos(txt) {
+    if (!X) return;
+    String(txt).split(/[,;\n]+/).forEach(function (t) {
+      t = t.replace(/\s+/g, " ").trim();
+      if (t.length < 2 || t.length > 30) return;
+      if (X.termos.some(function (o) { return sem_acento(o) === sem_acento(t); })) return;
+      X.termos.push(t);
+    });
+    $("x-termo").value = ""; renderTermos(); atualizarEdicao();
+  }
+
+  function atualizarEdicao() {
+    if (!X) return;
+    var r = xAtual(), mob = X.sec === IDX_MOB;
+    pintarPasso("xnome", r.n);
+    $("x-suf").style.display = mob && X.sufMed ? "" : "none"; $("x-suf").textContent = X.sufMed;
+    $("d-xnome").innerHTML = mob && X.sufMed ? "A medida <b>" + esc(X.sufMed) + "</b> fica fixa no fim do nome (Mobiliário)." : "";
+    Array.prototype.forEach.call($("x-secoes").children, function (b) { b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-i"), 10) === X.sec)); });
+    $("d-xsec").textContent = X.sec < 0 ? "Sem seção: o bloco só aparece na aba Todos e entra na lista de revisão." : "";
+    var todas = {}; E.blocos.forEach(function (b) { if (b.categoria) todas[b.categoria] = 1; });
+    $("f-cats").innerHTML = Object.keys(todas).sort().map(function (c) { return '<option value="' + esc(c) + '">'; }).join("");
+    $("d-xcat").textContent = r.cat && !todas[r.cat] ? "Categoria nova: ela passa a existir ao salvar." : "";
+    var n = Object.keys(r.mud).length;
+    $("x-ok").disabled = !(r.n.ok && r.mudou) || X.salvando;
+    $("x-falta").textContent = !r.n.ok ? "Acerte o nome." : (r.mudou ? n + " mudança" + (n > 1 ? "s" : "") + " pra salvar." : "Nada mudou ainda.");
+    $("x-falta").className = "falta" + (!r.n.ok && r.n.msg ? " erro" : "");
+  }
+
+  function abrirEdicao(arq) {
+    var b = E.blocos.filter(function (x) { return x.arquivo === arq; })[0]; if (!b) return;
+    var mob = b.si === IDX_MOB, base = String(b.nomeOrig).replace(/\.skp$/i, "");
+    if (mob && b.sufNome) base = base.replace(new RegExp(RE_MED.source, "ig"), " ").replace(/\s{2,}/g, " ").trim();
+    X = { b: b, sec: b.si, sufMed: b.sufNome, termos: b.termos.slice(), salvando: false };
+    $("x-mini").innerHTML = b.img ? '<img src="' + esc(b.img) + '" alt="">' : "";
+    $("x-arq").textContent = b.arquivo;
+    $("x-orig").textContent = b.ajustado && b.original ? "Original: " + b.original.nome + (b.original.categoria ? " · " + b.original.categoria : "") : "Sem ajustes neste bloco";
+    $("x-ajustado").style.display = b.ajustado ? "" : "none";
+    $("x-restaurar").style.display = b.ajustado ? "" : "none";
+    $("x-nome").value = base; $("x-cat").value = b.categoria; $("x-termo").value = "";
+    $("x-secoes").innerHTML = '<button type="button" class="secbtn" data-i="-1" aria-pressed="false"><span class="n">–</span>Sem seção</button>' +
+      SECOES.map(function (sc, i) { return '<button type="button" class="secbtn" data-i="' + i + '" aria-pressed="false"><span class="n">' + (i + 1) + "</span>" + esc(sc.longo) + "</button>"; }).join("");
+    renderTermos(); atualizarEdicao();
+    $("cam-edit").classList.add("aberta"); $("x-nome").focus(); $("x-nome").select();
+  }
+  function fecharEdicao() {
+    $("cam-edit").classList.remove("aberta"); X = null;
+    if (!camadaAberta()) campoQ.focus();
+  }
+
+  $("x-secoes").addEventListener("click", function (e) {
+    var b = e.target.closest(".secbtn"); if (!b || !X) return;
+    X.sec = parseInt(b.getAttribute("data-i"), 10); atualizarEdicao();
+  });
+  $("x-nome").addEventListener("input", atualizarEdicao);
+  $("x-cat").addEventListener("input", atualizarEdicao);
+  $("x-termo").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === "," || e.key === ";") { e.preventDefault(); e.stopPropagation(); addTermos(this.value); }
+    else if (e.key === "Backspace" && !this.value && X && X.termos.length) { X.termos.pop(); renderTermos(); atualizarEdicao(); }
+  });
+  $("x-termo").addEventListener("blur", function () { if (this.value.trim()) addTermos(this.value); });
+  $("x-fechar").addEventListener("click", fecharEdicao);
+  $("x-cancelar").addEventListener("click", fecharEdicao);
+  $("cam-edit").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.target.id === "x-nome" || e.target.id === "x-cat") && !$("x-ok").disabled) $("x-ok").click();
+  });
+  $("x-ok").addEventListener("click", function () {
+    if (!X) return;
+    if ($("x-termo").value.trim()) addTermos($("x-termo").value);
+    var r = xAtual(); if (!r.n.ok || !r.mudou) return;
+    var patch = { arquivo: X.b.arquivo };
+    Object.keys(r.mud).forEach(function (k) { patch[k] = r.mud[k]; });
+    X.salvando = true; $("x-ok").disabled = true;
+    E.manterScroll = $("conteudo").scrollTop;
+    sketchup.salvar_ajuste(JSON.stringify(patch));
+  });
+  $("x-restaurar").addEventListener("click", function () {
+    if (!X) return;
+    E.manterScroll = $("conteudo").scrollTop;
+    sketchup.salvar_ajuste(JSON.stringify({ arquivo: X.b.arquivo, restaurar: true }));
+  });
+  function ajusteSalvo(r) {
+    if (X) X.salvando = false;
+    if (!r || !r.ok) { toast((r && r.erro) || "Não foi possível salvar o ajuste.", true); if (X) atualizarEdicao(); return; }
+    fecharEdicao();
+    toast(r.msg || "Ajuste salvo");
+  }
+
+  /* ---- renomear categorias ---- */
+  function renderCategorias() {
+    var cont = {}; E.blocos.forEach(function (b) { if (b.categoria) cont[b.categoria] = (cont[b.categoria] || 0) + 1; });
+    var nomes = Object.keys(cont).sort(function (a, b) { return a.localeCompare(b, "pt"); });
+    $("c-lista").innerHTML = nomes.length ? nomes.map(function (c) {
+      return '<div class="cat-lin" data-c="' + esc(c) + '"><div class="c"><input type="text" value="' + esc(c) + '" aria-label="Nome da categoria ' + esc(c) + '"><div class="info"></div></div>' +
+        '<span class="tag">' + cont[c] + (cont[c] > 1 ? " blocos" : " bloco") + '</span><button class="btn peq" disabled>Renomear</button></div>';
+    }).join("") : '<div class="vazio-total"><b>Sem categorias</b></div>';
+  }
+  $("c-lista").addEventListener("input", function (e) {
+    var lin = e.target.closest(".cat-lin"); if (!lin) return;
+    var de = lin.getAttribute("data-c"), para = e.target.value.replace(/\s+/g, " ").trim(), info = lin.querySelector(".info"), btn = lin.querySelector("button");
+    var outro = null; E.blocos.forEach(function (b) { if (b.categoria && sem_acento(b.categoria) === sem_acento(para) && b.categoria !== de) outro = b.categoria; });
+    info.textContent = !para ? "O nome não pode ficar vazio." : (para.length > 40 ? "Nome comprido demais." : (outro ? "Junta com “" + outro + "”." : ""));
+    btn.disabled = !para || para.length > 40 || para === de;
+  });
+  $("c-lista").addEventListener("click", function (e) {
+    var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+    var lin = btn.closest(".cat-lin"), de = lin.getAttribute("data-c"), para = lin.querySelector("input").value.replace(/\s+/g, " ").trim();
+    var m = {}; m[de] = para; btn.disabled = true;
+    E.manterScroll = $("conteudo").scrollTop;
+    sketchup.salvar_ajuste(JSON.stringify({ categorias: m }));
+  });
+  $("c-fechar").addEventListener("click", fecharCamadas);
+  $("c-voltar").addEventListener("click", fecharCamadas);
+  $("a-corpo").addEventListener("click", function (e) {
+    var bt = e.target.closest("[data-edit-arq]"); if (bt) abrirEdicao(bt.getAttribute("data-edit-arq"));
+  });
+
+  /* =====================================================================
      REVISAR (somente leitura): sem seção e duplicatas (1)/(2)
      ===================================================================== */
   function auditar() {
@@ -814,7 +1085,7 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
       h += '<p class="aud-nota">Blocos que não entram em nenhuma das 7 abas. Só lista: a seção vem do campo “secao” do catalogo.json (ou do meus_blocos_*.json).' +
         (A.inferidas ? " Mais " + A.inferidas + " bloco(s) de STANDS PRONTOS entram na seção 7 pela pasta/categoria, mesmo sem seção gravada." : "") + "</p>";
       h += A.sem.length ? A.sem.map(function (b) {
-        return '<div class="aud-lin">' + miniAud(b) + '<div class="t"><b title="' + esc(b.arquivo) + '">' + esc(b.nomeOrig) + "</b><span>" + esc(b.arquivo) + (b.categoria ? " · " + esc(b.categoria) : "") + '</span></div><span class="tag alerta">' + esc(motivoSem(b)) + "</span></div>";
+        return '<div class="aud-lin">' + miniAud(b) + '<div class="t"><b title="' + esc(b.arquivo) + '">' + esc(b.nomeOrig) + "</b><span>" + esc(b.arquivo) + (b.categoria ? " · " + esc(b.categoria) : "") + '</span></div><span class="tag alerta">' + esc(motivoSem(b)) + '</span><button class="btn-ic" title="Editar nome e termos" aria-label="Editar" data-edit-arq="' + esc(b.arquivo) + '">' + ICONE_LAPIS + "</button></div>";
       }).join("") : '<div class="vazio-total"><b>Tudo tem seção</b></div>';
     } else {
       h += '<p class="aud-nota">Arquivos com sufixo <b>(1)</b>, <b>(2)</b> ou <b>#1</b> no nome, agrupados pelo nome sem o sufixo. Normalmente são cópias do Drive/Windows. Só lista: nada é apagado.</p>';
@@ -825,7 +1096,8 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
             var b = m.b, base = b.arquivo.split("/").pop();
             return '<div class="aud-lin">' + miniAud(b) + '<div class="t"><b title="' + esc(b.arquivo) + '">' + esc(base) + "</b><span>" +
               esc((b.si >= 0 ? (b.si + 1) + " · " + SECOES[b.si].longo : "sem seção") + (b.categoria ? " · " + b.categoria : "") + (b.tamanho != null ? " · " + fmtPeso(b.tamanho) : "")) + "</span></div>" +
-              (m.suf ? '<span class="tag alerta">cópia ' + esc(m.suf) + "</span>" : '<span class="tag orig">original</span>') + "</div>";
+              (m.suf ? '<span class="tag alerta">cópia ' + esc(m.suf) + "</span>" : '<span class="tag orig">original</span>') +
+              '<button class="btn-ic" title="Editar nome e termos" aria-label="Editar" data-edit-arq="' + esc(b.arquivo) + '">' + ICONE_LAPIS + "</button></div>";
           }).join("") + "</div>";
       }).join("") : '<div class="vazio-total"><b>Nenhuma duplicata (1)/(2)</b></div>';
     }
@@ -860,7 +1132,12 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
     if (d.erro) av = esc(d.erro);
     else if (d.sem_indice) av = "Esta pasta não tem <b>catalogo.json</b>: os blocos aparecem sem seção e sem miniatura.";
     $("aviso").innerHTML = av;
-    larg(); render(true);
+    larg();
+    var manter = E.manterScroll; E.manterScroll = null;
+    render(manter == null);
+    if (manter != null) $("conteudo").scrollTop = manter;
+    if ($("cam-aud").classList.contains("aberta")) renderAud();
+    if ($("cam-cat").classList.contains("aberta")) renderCategorias();
     if (!camadaAberta()) campoQ.focus();
   }
 
@@ -879,6 +1156,7 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
   window.carregar = carregar;
   window.abrir_form = abrir_form;
   window.adicionado = adicionado;
+  window.ajusteSalvo = ajusteSalvo;
   window.STAND1_UI = { estado: E, consulta: consulta, parseQuery: parseQuery, prep: prep, auditar: auditar, larg: larg, render: render }; // só pra depurar
   window.addEventListener("load", function () { larg(); sketchup.pronto(); });
 })();
@@ -1035,7 +1313,7 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
           arquivo: ultimoPed.nome + ".skp", nome: ultimoPed.nome, secao: ultimoPed.secao, categoria: ultimoPed.categoria, medida: "",
           tamanho: 1.4 * 1048576, img: miniDemo("caixa", [80, 50, 80], "#9fb4e8"), adicionado_por: ultimoPed.autor, meu: true
         };
-        var d = fonteAtual(); d.blocos.push(b); window.carregar(d);
+        fonteAtual().blocos.push(b); recarregar();
         window.adicionado({ ok: true, nome: ultimoPed.nome, arquivo: b.arquivo });
       }, 350);
     },
@@ -1045,13 +1323,69 @@ body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
   };
 
   /* ---------- fonte de dados: exemplo ou pasta real ---------- */
+  /* ---- ajustes (nome, seção, categoria, termos): simula o arquivo ajustes_<nome>.json ---- */
+  var AJ = (function () { try { var v = JSON.parse(localStorage.getItem("pv_ajustes_v1")); if (v && v.blocos) return v; } catch (e) {} return { blocos: {}, categorias: {} }; })();
+  function contaAJ() { $("pv-aj-n").textContent = Object.keys(AJ.blocos).length + Object.keys(AJ.categorias).length; }
+  function salvarAJ() { try { localStorage.setItem("pv_ajustes_v1", JSON.stringify(AJ)); } catch (e) {} contaAJ(); }
+  function aplicarAjustes(d) {
+    var out = { pasta: d.pasta, versao: d.versao, sem_indice: d.sem_indice, erro: d.erro, blocos: [] };
+    d.blocos.forEach(function (b) {
+      var c = {}; Object.keys(b).forEach(function (k) { c[k] = b[k]; });
+      var o = AJ.blocos[b.arquivo];
+      c.original = { nome: b.nome, secao: b.secao || "", categoria: b.categoria || "" };
+      if (o) {
+        ["nome", "secao", "categoria"].forEach(function (k) { if (o[k] !== undefined) c[k] = o[k]; });
+        if (o.termos && o.termos.length) c.termos = o.termos.slice();
+        c.ajustado = true;
+      }
+      if (c.categoria && AJ.categorias[c.categoria]) c.categoria = AJ.categorias[c.categoria];
+      out.blocos.push(c);
+    });
+    return out;
+  }
+  function renomearCat(de, para) {
+    var tocou = false;
+    Object.keys(AJ.categorias).forEach(function (k) { if (AJ.categorias[k] === de) { AJ.categorias[k] = para; tocou = true; } });
+    if (!tocou) AJ.categorias[de] = para;
+    Object.keys(AJ.categorias).forEach(function (k) { if (AJ.categorias[k] === k) delete AJ.categorias[k]; });
+    Object.keys(AJ.blocos).forEach(function (a) { if (AJ.blocos[a].categoria === de) AJ.blocos[a].categoria = para; });
+  }
+  window.sketchup.salvar_ajuste = function (json) {
+    var p = JSON.parse(json), msg = "Ajuste salvo";
+    console.log("[sketchup.salvar_ajuste] (simulado: gravaria ajustes_" + (eu || "pessoa") + ".json)", p);
+    if (p.categorias) {
+      Object.keys(p.categorias).forEach(function (de) { renomearCat(de, p.categorias[de]); });
+      msg = "Categoria renomeada";
+    } else if (p.restaurar) { delete AJ.blocos[p.arquivo]; msg = "Bloco voltou ao original"; }
+    else {
+      var raw = fonteAtual().blocos.filter(function (b) { return b.arquivo === p.arquivo; })[0] || {};
+      var o = AJ.blocos[p.arquivo] || {};
+      ["nome", "secao", "categoria"].forEach(function (k) {
+        if (p[k] === undefined) return;
+        if (p[k] === (raw[k] || "")) delete o[k]; else o[k] = p[k];
+      });
+      if (p.termos !== undefined) { if (p.termos.length) o.termos = p.termos; else delete o.termos; }
+      var tem = ["nome", "secao", "categoria", "termos"].some(function (k) { return o[k] !== undefined; });
+      if (tem) { o.editado_por = eu || ""; o.editado_em = new Date().toISOString(); AJ.blocos[p.arquivo] = o; } else delete AJ.blocos[p.arquivo];
+    }
+    salvarAJ();
+    setTimeout(function () { recarregar(); window.ajusteSalvo({ ok: true, msg: msg }); }, 120);
+  };
+  $("pv-aj-baixar").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify({ versao: 1, autor: eu || "", blocos: AJ.blocos, categorias: AJ.categorias }, null, 1)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ajustes_" + ((eu || "pessoa").toLowerCase()) + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  });
+  $("pv-aj-limpar").addEventListener("click", function () { AJ = { blocos: {}, categorias: {} }; salvarAJ(); recarregar(); });
+  contaAJ();
+
   var demo = null;
   function fonteAtual() { if (modo === "real" && realCarregado) return realCarregado; if (!demo) demo = demoBlocos(); return demo; }
   function marcarMeus(d) {
     d.blocos.forEach(function (b) { b.meu = !!eu && b.adicionado_por === eu; });
     return d;
   }
-  function recarregar() { window.carregar(marcarMeus(fonteAtual())); }
+  function recarregar() { window.carregar(marcarMeus(aplicarAjustes(fonteAtual()))); }
   function status(txt, real) { var s = $("pv-status"); s.textContent = txt; s.className = "pv-status " + (real ? "real" : "demo"); }
   function preencherEu(d) {
     var autores = {}; d.blocos.forEach(function (b) { if (b.adicionado_por) autores[b.adicionado_por] = 1; });
