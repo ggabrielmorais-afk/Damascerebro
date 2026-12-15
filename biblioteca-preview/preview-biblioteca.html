@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca Stand1 · preview do novo layout</title>
+<style>
+/* =====================================================================
+   APP (isto vai pro plugin: html/biblioteca.html)
+   ===================================================================== */
+:root {
+  --bg: #f4f5f8; --painel: #ffffff; --texto: #23252e; --mudo: #6a6d7c; --borda: #e0e2ea;
+  --acento: #1A2DB8; --acento-bg: #e8ebfb; --acento-fg: #1A2DB8; --acento-solido: #1A2DB8;
+  --rosa: #e6398a; --erro: #c0154f; --erro-bg: #fdecf2; --ok: #12805c;
+  --aviso-bg: #fff1cf; --aviso-fg: #8a5300;
+  --tile: #eceef2; --tile-borda: #e1e3e9;
+}
+body.escuro {
+  --bg: #15161e; --painel: #1e1f2a; --texto: #e6e7ef; --mudo: #9a9cb0; --borda: #33354a;
+  --acento: #8b97ff; --acento-bg: #2a2f66; --acento-fg: #c3caff; --acento-solido: #3946d6;
+  --erro: #ff7aa6; --erro-bg: #3a1c2a; --ok: #4fd1a1; --aviso-bg: #4a3710; --aviso-fg: #ffd37a;
+  --tile: #e4e6ec; --tile-borda: #2f3144;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 13px/1.4 "Segoe UI", system-ui, Arial, sans-serif; color: var(--texto); background: var(--bg); }
+button, input, select { font: inherit; color: inherit; }
+svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+#app { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden;
+       background: var(--bg); color: var(--texto); }
+
+/* ---- topo: busca, abas, filtros ---- */
+.topo { flex: none; background: var(--painel); border-bottom: 1px solid var(--borda); padding: 10px 12px 9px; }
+.linha-busca { display: flex; gap: 8px; align-items: center; }
+.busca { position: relative; flex: 1; min-width: 0; }
+.busca .lupa { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--mudo); pointer-events: none; }
+.busca input { width: 100%; height: 34px; border: 1px solid var(--borda); background: var(--bg); border-radius: 9px;
+               padding: 0 32px 0 33px; font-size: 13px; outline: none; }
+.busca input::placeholder { color: var(--mudo); }
+.busca input:focus { border-color: var(--acento); background: var(--painel); box-shadow: 0 0 0 3px var(--acento-bg); }
+.busca .limpar { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: 0;
+                 background: transparent; color: var(--mudo); border-radius: 6px; cursor: pointer; display: none; place-items: center; }
+.busca.tem .limpar { display: grid; }
+.busca .limpar:hover { background: var(--bg); color: var(--texto); }
+.vista { display: flex; flex: none; border: 1px solid var(--borda); border-radius: 9px; overflow: hidden; }
+.vista button { width: 32px; height: 32px; border: 0; background: transparent; color: var(--mudo); cursor: pointer; display: grid; place-items: center; }
+.vista button[aria-pressed="true"] { background: var(--acento-bg); color: var(--acento-fg); }
+
+.abas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.aba { flex: 1 1 auto; height: 28px; border: 0; background: var(--bg); color: var(--texto); border-radius: 7px; font-size: 11.5px; cursor: pointer;
+       display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 5px; white-space: nowrap; overflow: hidden; }
+.aba:hover { background: var(--acento-bg); }
+.aba .n { font-size: 10px; font-weight: 700; color: var(--mudo); }
+.aba .c { font-size: 10px; color: var(--mudo); }
+.aba[aria-selected="true"] { background: var(--acento-solido); color: #fff; font-weight: 600; }
+.aba[aria-selected="true"] .n, .aba[aria-selected="true"] .c { color: rgba(255,255,255,.78); }
+.aba.zero:not([aria-selected="true"]) { opacity: .45; }
+.aba .longo { display: none; }
+#app[data-larg="g"] .aba .curto { display: none; }
+#app[data-larg="g"] .aba .longo { display: inline; }
+#app[data-larg="p"] .aba .n { display: none; }
+
+.filtros { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.chip { height: 26px; border: 1px solid var(--borda); background: var(--painel); border-radius: 13px; padding: 0 10px; font-size: 11.5px;
+        cursor: pointer; display: flex; gap: 5px; align-items: center; white-space: nowrap; }
+.chip .c { color: var(--mudo); font-size: 10.5px; }
+.chip[aria-pressed="true"] { background: var(--acento-bg); border-color: var(--acento); color: var(--acento-fg); font-weight: 600; }
+.chip[disabled] { opacity: .45; cursor: default; }
+.conta { margin-left: auto; font-size: 11.5px; color: var(--mudo); white-space: nowrap; }
+
+/* ---- conteúdo ---- */
+.aviso-topo { flex: none; margin: 10px 12px 0; padding: 8px 10px; background: var(--aviso-bg); color: var(--aviso-fg); border-radius: 8px; font-size: 12px; }
+.aviso-topo:empty { display: none; }
+#conteudo { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+#conteudo::-webkit-scrollbar { width: 8px; }
+#conteudo::-webkit-scrollbar-thumb { background: var(--borda); border-radius: 4px; }
+
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 14px 10px; }
+.card { display: block; align-self: start; width: 100%; text-align: left; border: 0; background: transparent; padding: 0; cursor: pointer; color: inherit; border-radius: 10px; outline: none; }
+.tile { position: relative; display: block; padding-top: 76%; border-radius: 10px; background: var(--tile); border: 1px solid var(--tile-borda);
+        overflow: hidden; isolation: isolate; transition: border-color .12s, box-shadow .12s; }
+.tile img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; padding: 8px; mix-blend-mode: multiply; }
+.tile .sem-img { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: #9a9db0; }
+.card:hover .tile { border-color: var(--acento); box-shadow: 0 2px 8px rgba(26,45,184,.18); }
+.card:focus .tile { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-bg); }
+.card:active .tile { transform: scale(.985); }
+.card.inserindo .tile { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento); }
+.sec-tag { position: absolute; left: 6px; top: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+           background: rgba(255,255,255,.88); color: #5a5d6b; font-size: 9.5px; font-weight: 700; display: grid; place-items: center; }
+.peso { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600;
+        color: var(--aviso-fg); background: var(--aviso-bg); border-radius: 8px; padding: 1px 6px 1px 5px; }
+.peso svg { width: 10px; height: 10px; }
+.nome { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px;
+        font-size: 12px; font-weight: 600; line-height: 1.28; }
+.meta { display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+.meta:empty { display: none; }
+.med { font-size: 11.5px; font-weight: 700; color: var(--acento-fg); background: var(--acento-bg); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.autor { font-size: 10.5px; color: var(--mudo); }
+.autor.seu { color: var(--rosa); font-weight: 600; }
+
+.lista { display: flex; flex-direction: column; gap: 1px; }
+.linha { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 6px; border: 0; border-radius: 8px;
+         background: transparent; text-align: left; cursor: pointer; color: inherit; outline: none; }
+.linha:hover { background: var(--painel); }
+.linha:focus { background: var(--painel); box-shadow: 0 0 0 2px var(--acento-bg) inset; }
+.linha.inserindo { background: var(--acento-bg); }
+.linha .mini { position: relative; flex: none; width: 40px; height: 40px; border-radius: 7px; background: var(--tile); border: 1px solid var(--tile-borda);
+               overflow: hidden; isolation: isolate; }
+.linha .mini img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; padding: 3px; mix-blend-mode: multiply; }
+.linha .corpo { flex: 1; min-width: 0; }
+.linha .nome { display: block; margin: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 12.5px; }
+.linha .sub { display: block; font-size: 10.5px; color: var(--mudo); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.linha .dir { display: flex; gap: 6px; align-items: center; flex: none; }
+.linha .peso { position: static; }
+.linha .sec-n { font-size: 10px; font-weight: 700; color: var(--mudo); }
+
+.vazio-total { text-align: center; color: var(--mudo); padding: 44px 12px; }
+.vazio-total b { display: block; color: var(--texto); font-size: 13px; margin-bottom: 4px; }
+.vazio-total button { margin-top: 10px; height: 28px; border: 1px solid var(--borda); background: var(--painel); border-radius: 8px; padding: 0 12px; cursor: pointer; }
+
+/* ---- rodapé ---- */
+.rodape { flex: none; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: var(--painel); border-top: 1px solid var(--borda); position: relative; }
+.btn-add { flex: 1; height: 34px; border: 0; border-radius: 9px; background: var(--acento-solido); color: #fff; font-weight: 600; cursor: pointer; }
+.btn-add:hover { filter: brightness(1.1); }
+.btn-sec { height: 34px; border: 1px solid var(--borda); background: var(--painel); border-radius: 9px; padding: 0 10px; cursor: pointer;
+           font-size: 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn-sec:hover { border-color: var(--acento); }
+.btn-sec.icone { width: 34px; padding: 0; justify-content: center; }
+.num { background: #e08a00; color: #fff; border-radius: 9px; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; }
+#menu { position: absolute; right: 12px; bottom: 50px; width: 250px; background: var(--painel); border: 1px solid var(--borda); border-radius: 10px;
+        box-shadow: 0 8px 28px rgba(15,18,40,.22); padding: 6px; display: none; z-index: 30; }
+#menu.aberto { display: block; }
+#menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 6px; padding: 7px 9px; cursor: pointer; font-size: 12.5px; }
+#menu button:hover { background: var(--acento-bg); }
+#menu .info { padding: 6px 9px 8px; font-size: 11px; color: var(--mudo); border-bottom: 1px solid var(--borda); margin-bottom: 4px; word-break: break-all; }
+
+/* ---- camadas (formulário e auditoria) ---- */
+.camada { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--bg); z-index: 20; }
+.camada.aberta { display: flex; animation: entra .14s ease-out; }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cam-topo { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--painel); border-bottom: 1px solid var(--borda); }
+.cam-topo h2 { margin: 0; font-size: 14px; flex: 1; }
+.cam-topo .fechar { width: 28px; height: 28px; border: 0; background: transparent; border-radius: 7px; cursor: pointer; display: grid; place-items: center; color: var(--mudo); }
+.cam-topo .fechar:hover { background: var(--bg); color: var(--texto); }
+.cam-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+.cam-pe { flex: none; display: flex; gap: 8px; align-items: center; padding: 10px 12px; background: var(--painel); border-top: 1px solid var(--borda); }
+.cam-pe .falta { flex: 1; font-size: 11.5px; color: var(--mudo); min-width: 0; }
+.cam-pe .falta.erro { color: var(--erro); }
+.btn { height: 32px; border: 1px solid var(--borda); background: var(--painel); border-radius: 8px; padding: 0 14px; cursor: pointer; font-size: 12.5px; }
+.btn.ok { background: var(--acento-solido); border-color: var(--acento-solido); color: #fff; font-weight: 600; }
+.btn[disabled] { opacity: .45; cursor: default; }
+
+.passo { background: var(--painel); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.passo.erro { border-color: var(--erro); }
+.passo h3 { margin: 0 0 8px; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+.passo .bola { width: 18px; height: 18px; border-radius: 9px; background: var(--borda); color: var(--mudo); font-size: 10.5px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.passo.certo .bola { background: var(--ok); color: #fff; }
+.passo.erro .bola { background: var(--erro); color: #fff; }
+.passo .bola svg { width: 11px; height: 11px; stroke-width: 2.4; }
+.sel-info { font-size: 11.5px; color: var(--mudo); margin: 0 0 10px; }
+.secoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.secbtn { flex: 0 0 auto; height: 32px; border: 1px solid var(--borda); background: var(--bg); border-radius: 8px; cursor: pointer; font-size: 12px; display: flex;
+          align-items: center; gap: 6px; padding: 0 11px 0 9px; text-align: left; white-space: nowrap; }
+.secbtn .n { font-weight: 700; color: var(--mudo); font-size: 11px; }
+.secbtn:hover { border-color: var(--acento); }
+.secbtn[aria-pressed="true"] { background: var(--acento-solido); border-color: var(--acento-solido); color: #fff; font-weight: 600; }
+.secbtn[aria-pressed="true"] .n { color: rgba(255,255,255,.8); }
+.campo { display: flex; gap: 6px; align-items: center; }
+.campo input[type="text"], .campo input:not([type]) { flex: 1; min-width: 0; height: 32px; border: 1px solid var(--borda); background: var(--bg); border-radius: 8px; padding: 0 10px; outline: none; }
+.campo input:focus { border-color: var(--acento); background: var(--painel); box-shadow: 0 0 0 3px var(--acento-bg); }
+.passo.erro .campo input { border-color: var(--erro); }
+.suf { flex: none; font-weight: 700; font-size: 12px; color: var(--acento-fg); background: var(--acento-bg); border-radius: 6px; padding: 5px 8px; white-space: nowrap; }
+.msg { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: var(--erro); margin-top: 7px; }
+.msg:empty { display: none; }
+.msg .fix { border: 1px solid var(--erro); background: transparent; color: var(--erro); border-radius: 6px; padding: 2px 9px; font-size: 11px; cursor: pointer; }
+.msg .fix:hover { background: var(--erro-bg); }
+.dica { font-size: 11.5px; color: var(--mudo); margin-top: 7px; }
+.dica b { color: var(--texto); }
+.linha-girar { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 12px; }
+.resumo { margin-top: 2px; padding: 10px 12px; border: 1px dashed var(--borda); border-radius: 10px; font-size: 12px; color: var(--mudo); }
+.resumo b { color: var(--texto); word-break: break-word; }
+
+.aud-abas { display: flex; gap: 6px; margin-bottom: 10px; }
+.aud-nota { font-size: 11.5px; color: var(--mudo); margin: 0 0 10px; }
+.aud-lin { display: flex; gap: 10px; align-items: center; background: var(--painel); border: 1px solid var(--borda); border-radius: 9px; padding: 6px 8px; margin-bottom: 6px; }
+.aud-lin .mini { position: relative; flex: none; width: 38px; height: 38px; border-radius: 6px; background: var(--tile); overflow: hidden; isolation: isolate; border: 1px solid var(--tile-borda); }
+.aud-lin .mini img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; padding: 3px; mix-blend-mode: multiply; }
+.aud-lin .t { flex: 1; min-width: 0; }
+.aud-lin .t b { display: block; font-size: 12px; white-space: normal; word-break: break-word; }
+.aud-lin .t span { display: block; font-size: 10.5px; color: var(--mudo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-size: 10px; font-weight: 700; border-radius: 5px; padding: 1px 6px; background: var(--borda); color: var(--mudo); white-space: nowrap; }
+.tag.alerta { background: var(--aviso-bg); color: var(--aviso-fg); }
+.tag.orig { background: #dff5ea; color: #0f6b4b; }
+body.escuro .tag.orig { background: #17382c; color: #6fe0b4; }
+.grupo { background: var(--painel); border: 1px solid var(--borda); border-radius: 10px; padding: 8px; margin-bottom: 10px; }
+.grupo > h4 { margin: 0 0 6px; font-size: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grupo .aud-lin { margin-bottom: 4px; background: var(--bg); }
+.somente { font-size: 10px; font-weight: 700; letter-spacing: .3px; color: var(--ok); border: 1px solid var(--ok); border-radius: 5px; padding: 1px 6px; }
+
+#toast { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); max-width: 90%; background: #23252e; color: #fff; font-size: 12px;
+         padding: 8px 14px; border-radius: 9px; box-shadow: 0 6px 20px rgba(0,0,0,.28); display: none; z-index: 60; text-align: center; }
+#toast.erro { background: var(--erro); color: #fff; }
+#toast.on { display: block; }
+
+/* =====================================================================
+   PREVIEW-ONLY (não vai pro plugin): barra de teste e moldura da janela
+   ===================================================================== */
+.pv-barra { background: #10131c; color: #cfd3e4; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12px; }
+.pv-barra .rot { font-weight: 700; letter-spacing: .5px; color: #fff; background: #e6398a; border-radius: 5px; padding: 1px 7px; font-size: 11px; }
+.pv-barra .grp { display: flex; gap: 4px; align-items: center; }
+.pv-barra button, .pv-barra select { background: #1d2233; color: #e6e8f2; border: 1px solid #343b55; border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+.pv-barra button:hover { border-color: #8b97ff; }
+.pv-barra button.on { background: #3946d6; border-color: #3946d6; color: #fff; }
+.pv-status { font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+.pv-status.demo { background: #4a3710; color: #ffd37a; }
+.pv-status.real { background: #14382b; color: #6fe0b4; }
+.pv-palco { display: flex; justify-content: center; padding: 14px; height: calc(100vh - var(--pv-h, 56px)); background: #2b2f40; }
+.pv-janela { width: 380px; max-width: 100%; height: 100%; background: var(--bg); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.pv-janela.livre { width: 100%; }
+</style>
+</head>
+<body>
+
+<!-- ============ PREVIEW-ONLY: barra de teste ============ -->
+<div class="pv-barra" id="pv-barra">
+  <span class="rot">PREVIEW</span>
+  <span class="pv-status demo" id="pv-status">DADOS DE EXEMPLO (fictícios)</span>
+  <span class="grp">Largura da janela:
+    <button data-w="320">320</button><button data-w="380" class="on">380</button><button data-w="480">480</button><button data-w="760">760</button><button data-w="livre">livre</button>
+  </span>
+  <span class="grp">
+    <button id="pv-abrir-pasta" title="Escolha a pasta CATALOGO STAND1 inteira. O navegador só lê nomes, tamanhos, o catalogo.json e as miniaturas; nada é enviado nem alterado.">Abrir pasta do catálogo real…</button>
+    <button id="pv-abrir-json" title="Só o catalogo.json: sem miniatura e sem peso, serve pra ver as listas de revisão">Só o catalogo.json…</button>
+    <button id="pv-exemplo">Voltar aos exemplos</button>
+  </span>
+  <span class="grp">Eu sou: <select id="pv-eu"><option value="">(ninguém)</option></select></span>
+  <span class="grp">Seleção simulada:
+    <select id="pv-sel">
+      <option value="mob">Balcão MDF (1), 100 × 50 × 90 cm</option>
+      <option value="banner">Banner roll-up, 85 × 4 × 200 cm</option>
+      <option value="nada">Nada selecionado</option>
+    </select>
+  </span>
+  <input type="file" id="pv-dir" webkitdirectory multiple style="display:none">
+  <input type="file" id="pv-json" accept=".json,application/json" style="display:none">
+</div>
+
+<div class="pv-palco"><div class="pv-janela" id="pv-janela">
+
+<!-- ============ APP ============ -->
+<div id="app" data-larg="m">
+  <div class="topo">
+    <div class="linha-busca">
+      <div class="busca" id="busca">
+        <svg class="i lupa" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="q" type="search" autofocus autocomplete="off" spellcheck="false" placeholder="Nome, categoria ou medida">
+        <button class="limpar" id="limpar" title="Limpar (Esc)" aria-label="Limpar busca"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+      <div class="vista" role="group" aria-label="Modo de exibição">
+        <button id="v-grade" aria-pressed="true" title="Grade" aria-label="Grade"><svg class="i" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
+        <button id="v-lista" aria-pressed="false" title="Lista compacta" aria-label="Lista compacta"><svg class="i" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      </div>
+    </div>
+    <div class="abas" id="abas" role="tablist" aria-label="Seções do Memorial"></div>
+    <div class="filtros">
+      <button class="chip" id="f-meus" aria-pressed="false">Meus blocos <span class="c" id="f-meus-n"></span></button>
+      <button class="chip" id="f-leves" aria-pressed="false" title="Arquivos com menos de 5 MB (inserem mais rápido)">Só leves &lt; 5 MB <span class="c" id="f-leves-n"></span></button>
+      <span class="conta" id="conta"></span>
+    </div>
+  </div>
+  <div class="aviso-topo" id="aviso"></div>
+  <div id="conteudo"></div>
+  <div class="rodape">
+    <button class="btn-add" id="btn-add">+ Adicionar bloco</button>
+    <button class="btn-sec" id="btn-revisar" title="Blocos sem seção e duplicatas (1)/(2): só leitura">Revisar <span class="num" id="rev-n">0</span></button>
+    <button class="btn-sec icone" id="btn-mais" aria-label="Mais opções" title="Mais opções"><svg class="i" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="12.5" cy="8" r="1" fill="currentColor"/></svg></button>
+    <div id="menu" role="menu">
+      <div class="info" id="menu-info"></div>
+      <button data-acao="pasta">Trocar pasta do catálogo</button>
+      <button data-acao="abrir">Abrir pasta no Explorer</button>
+      <button data-acao="atualizar">Atualizar lista</button>
+      <button data-acao="update">Verificar atualização do plugin</button>
+      <button data-acao="tema" id="menu-tema">Modo noturno</button>
+    </div>
+  </div>
+
+  <!-- camada: + Adicionar bloco -->
+  <div class="camada" id="cam-form" role="dialog" aria-label="Adicionar bloco ao catálogo">
+    <div class="cam-topo"><h2>Adicionar bloco ao catálogo</h2>
+      <button class="fechar" id="f-fechar" aria-label="Fechar"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="cam-corpo">
+      <p class="sel-info" id="f-selinfo"></p>
+      <div class="passo" id="p-sec">
+        <h3><span class="bola" id="b-sec">1</span>Seção do Memorial</h3>
+        <div class="secoes" id="f-secoes"></div>
+        <div class="msg" id="m-sec"></div>
+      </div>
+      <div class="passo" id="p-nome">
+        <h3><span class="bola" id="b-nome">2</span>Nome do bloco</h3>
+        <div class="campo"><input id="f-nome" type="text" autocomplete="off" spellcheck="false" placeholder="Ex.: Balcão MDF"><span class="suf" id="f-suf" style="display:none"></span></div>
+        <div class="linha-girar"><input type="checkbox" id="f-girar"><label for="f-girar">Girar 90° (comprimento no eixo vermelho)</label></div>
+        <div class="msg" id="m-nome"></div>
+        <div class="dica" id="d-nome"></div>
+      </div>
+      <div class="passo" id="p-cat">
+        <h3><span class="bola" id="b-cat">3</span>Categoria na Biblioteca</h3>
+        <div class="campo"><input id="f-cat" type="text" list="f-cats" autocomplete="off" placeholder="Escolha ou digite uma nova (ex.: Balcões)"></div>
+        <datalist id="f-cats"></datalist>
+        <div class="msg" id="m-cat"></div>
+        <div class="dica" id="d-cat"></div>
+      </div>
+      <div class="passo" id="p-autor">
+        <h3><span class="bola" id="b-autor">4</span>Quem está adicionando</h3>
+        <div class="campo"><input id="f-autor" type="text" autocomplete="off" placeholder="Seu nome (aparece pros colegas)"></div>
+        <div class="msg" id="m-autor"></div>
+      </div>
+      <div class="resumo" id="f-resumo"></div>
+    </div>
+    <div class="cam-pe">
+      <span class="falta" id="f-falta"></span>
+      <button class="btn" id="f-cancelar">Cancelar</button>
+      <button class="btn ok" id="f-ok" disabled>Salvar no catálogo</button>
+    </div>
+  </div>
+
+  <!-- camada: revisão somente leitura -->
+  <div class="camada" id="cam-aud" role="dialog" aria-label="Revisar catálogo">
+    <div class="cam-topo"><h2>Revisar catálogo</h2><span class="somente">SÓ LEITURA</span>
+      <button class="fechar" id="a-fechar" aria-label="Fechar"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="cam-corpo">
+      <div class="aud-abas">
+        <button class="chip" id="a-sem" aria-pressed="true">Sem seção <span class="c" id="a-sem-n"></span></button>
+        <button class="chip" id="a-dup" aria-pressed="false">Duplicatas (1)/(2) <span class="c" id="a-dup-n"></span></button>
+      </div>
+      <div id="a-corpo"></div>
+    </div>
+    <div class="cam-pe">
+      <span class="falta">Nada é movido, renomeado ou apagado aqui.</span>
+      <button class="btn" id="a-copiar">Copiar lista</button>
+      <button class="btn" id="a-voltar">Voltar</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+</div>
+<!-- ============ /APP ============ -->
+
+</div></div>
+
+<script id="app-js">
+/* =====================================================================
+   APP JS (vai pro plugin). Mesma ponte do biblioteca.html atual:
+   sketchup.pronto / inserir / preparar_adicionar / adicionar / escolher_pasta /
+   abrir_pasta / verificar_atualizacao   <-   carregar(d) / abrir_form(d) / adicionado(r)
+   Cada bloco de d.blocos pode trazer "tamanho" (bytes do .skp). Esse campo é novo.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  // Ordem = número da seção (1 a 7). Ajuste aqui se a ordem do Memorial for outra.
+  var SECOES = [
+    { nome: "ESTRUTURAS",         longo: "Estruturas",     curto: "Estrut.",      al: ["estruturas", "estrutura"] },
+    { nome: "REVESTIMENTOS",      longo: "Revestimentos",  curto: "Revest.",      al: ["revestimentos", "revestimento"] },
+    { nome: "COMUNICAÇÃO VISUAL", longo: "Com. Visual",    curto: "Com. Visual",  al: ["comunicacao visual", "com. visual", "com visual", "comunicacao", "comvisual"] },
+    { nome: "MOBILIÁRIO",         longo: "Mobiliário",     curto: "Mobiliário",   al: ["mobiliario", "mobiliarios"] },
+    { nome: "EQUIPAMENTOS",       longo: "Equipamentos",   curto: "Equip.",       al: ["equipamentos", "equipamento"] },
+    { nome: "ELÉTRICA",           longo: "Elétrica",       curto: "Elétrica",     al: ["eletrica", "eletricas", "eletrico"] },
+    { nome: "STANDS PRONTOS",     longo: "Stands Prontos", curto: "Stands",       al: ["stands prontos", "stand pronto", "stands pronto", "stands"] }
+  ];
+  var IDX_MOB = 3, IDX_STANDS = 6;
+  var MB = 1048576, LEVE = 5 * MB, PESADO = 10 * MB;
+
+  var RE_SUFIXO_FIM = /(\s*(\(\d+\)|#\d+))+\s*$/;
+  var RE_MED = /(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*(\d+(?:[.,]\d+)?))?\s*(cm|m)?(?![\wÀ-ÿ])/i;
+  var RE_MED_UNID = /(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*(\d+(?:[.,]\d+)?))?\s*(cm|m)(?![\wÀ-ÿ])/i;
+
+  var E = { blocos: [], aba: -1, q: "", meus: false, leves: false, vista: "grade", pasta: "", versao: "", erro: "", semIndice: false, aud: null, audAba: "sem" };
+  var F = null; // estado do formulário
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $("app"), campoQ = $("q");
+
+  /* ---------- utilitários ---------- */
+  function sem_acento(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmtM(cm) { return (cm / 100).toFixed(2).replace(".", ","); }
+  function fmtPeso(b) {
+    if (b >= 100 * MB) return Math.round(b / MB) + " MB";
+    if (b >= MB) { var v = b / MB; return (v >= 10 ? Math.round(v) : v.toFixed(1).replace(".", ",")) + " MB"; }
+    return Math.max(1, Math.round(b / 1024)) + " KB";
+  }
+  // número solto: com decimal ou menor que 10 é metro; senão cm
+  function paraCm(s) {
+    s = String(s).replace(",", ".");
+    var v = parseFloat(s);
+    if (isNaN(v)) return null;
+    return (s.indexOf(".") >= 0 || v < 10) ? v * 100 : v;
+  }
+  var ICONE_ALERTA = '<svg class="i" viewBox="0 0 16 16"><path d="M8 2.2L14.5 13.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.1"/></svg>';
+  var ICONE_OK = '<svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
+  /* ---------- normalização de cada bloco ---------- */
+  function secaoIdx(txt) {
+    var s = sem_acento(txt).replace(/^\s*\d+\s*[-.)]\s*/, "").replace(/\s+/g, " ").trim();
+    if (!s) return -1;
+    for (var i = 0; i < SECOES.length; i++) {
+      if (sem_acento(SECOES[i].nome) === s || SECOES[i].al.indexOf(s) >= 0) return i;
+    }
+    return -1;
+  }
+
+  function lerMedida(texto, padraoCm) {
+    var m = RE_MED.exec(String(texto || ""));
+    if (!m) return null;
+    var cru = [m[1], m[2], m[3]].filter(Boolean), un = (m[4] || "").toLowerCase(), cm;
+    if (un === "cm" || (!un && padraoCm)) cm = cru.map(function (n) { return parseFloat(n.replace(",", ".")); });
+    else if (un === "m") cm = cru.map(function (n) { return parseFloat(n.replace(",", ".")) * 100; });
+    else cm = cru.map(paraCm);
+    return { cru: cru, un: un, cm: cm, trecho: m[0] };
+  }
+
+  function limparNome(n, mob) {
+    var s = String(n || "").replace(/\.skp$/i, "").replace(RE_SUFIXO_FIM, "");
+    if (mob) s = s.replace(new RegExp(RE_MED.source, "ig"), " ");
+    s = s.replace(/\s{2,}/g, " ").replace(/[\s\-–,]+$/, "").trim();
+    return s || String(n || "");
+  }
+
+  function prep(b) {
+    var arq = String(b.arquivo || "").replace(/\\/g, "/");
+    var base = arq.split("/").pop().replace(/\.skp$/i, "");
+    var nomeOrig = String(b.nome || base);
+    var si = secaoIdx(b.secao), inferida = false;
+    if (si < 0 && (/^stands prontos\//.test(sem_acento(arq)) || sem_acento(b.categoria) === "stands prontos")) { si = IDX_STANDS; inferida = true; }
+    var mob = si === IDX_MOB;
+    var doNome = lerMedida(nomeOrig, false), doCampo = lerMedida(b.medida, true);
+    var dims = [], destaque = "", completa = "";
+    if (doCampo) { dims = doCampo.cm.slice(); completa = doCampo.cm.map(function (v) { return String(Math.round(v * 10) / 10).replace(".", ","); }).join(" × ") + " cm"; }
+    if (doNome) { doNome.cm.forEach(function (v) { if (dims.every(function (d) { return Math.abs(d - v) > 0.6; })) dims.push(v); }); }
+    if (doNome && doNome.cru.length >= 2) {
+      destaque = doNome.cru[0].replace(".", ",") + " × " + doNome.cru[1].replace(".", ",") + " m";
+      if (doNome.un === "cm" || (!doNome.un && doNome.cm[0] >= 10 && doNome.cru[0].indexOf(",") < 0)) destaque = fmtM(doNome.cm[0]) + " × " + fmtM(doNome.cm[1]) + " m";
+    } else if (doCampo && doCampo.cm.length >= 2) {
+      destaque = fmtM(doCampo.cm[0]) + " × " + fmtM(doCampo.cm[1]) + " m";
+    }
+    var exibido = limparNome(nomeOrig, mob);
+    var secTxt = si >= 0 ? SECOES[si].longo + " " + SECOES[si].nome : "";
+    var medidas = [];
+    dims.forEach(function (v) { medidas.push(String(Math.round(v)), fmtM(v)); });
+    var hay = sem_acento([nomeOrig, base, b.categoria, secTxt, b.medida, medidas.join(" "), destaque, b.adicionado_por].join(" "));
+    return {
+      arquivo: arq, nomeOrig: nomeOrig, nome: exibido, secao: b.secao || "", si: si, inferida: inferida, categoria: b.categoria || "",
+      dims: dims, destaque: mob ? destaque : "", completa: completa || (doNome ? doNome.cru.join(" × ") + " " + (doNome.un || "m") : ""),
+      tamanho: typeof b.tamanho === "number" ? b.tamanho : null, img: b.img || null, meu: !!b.meu, autor: b.adicionado_por || "",
+      busca: hay, ordem: sem_acento(exibido) + "|" + arq
+    };
+  }
+
+  /* ---------- busca: nome, categoria e medida ---------- */
+  function parseQuery(txt) {
+    var s = sem_acento(txt).trim().replace(/(\d[\d.,]*)\s*[x×*]\s*(?=\d)/g, "$1x");
+    return s.split(/\s+/).filter(Boolean).map(function (t) {
+      var ehNum = /^\d[\d.,]*(x\d[\d.,]*)*$/.test(t);
+      return { t: t, nums: ehNum ? t.split("x").map(paraCm).filter(function (n) { return n != null; }) : null };
+    });
+  }
+  function casaBusca(b, toks) {
+    for (var i = 0; i < toks.length; i++) {
+      var k = toks[i];
+      if (b.busca.indexOf(k.t) >= 0) continue;
+      if (k.nums && k.nums.length && k.nums.every(function (n) { return b.dims.some(function (d) { return Math.abs(d - n) <= 0.6; }); })) continue;
+      return false;
+    }
+    return true;
+  }
+  function consulta() {
+    var toks = parseQuery(E.q);
+    var base = E.blocos.filter(function (b) {
+      if (E.meus && !b.meu) return false;
+      if (E.leves && !(b.tamanho != null && b.tamanho < LEVE)) return false;
+      return casaBusca(b, toks);
+    });
+    var cont = [base.length, 0, 0, 0, 0, 0, 0, 0];
+    base.forEach(function (b) { if (b.si >= 0) cont[b.si + 1]++; });
+    var vis = E.aba < 0 ? base : base.filter(function (b) { return b.si === E.aba; });
+    return { vis: vis, cont: cont, total: base.length };
+  }
+
+  /* ---------- render ---------- */
+  function renderAbas(cont) {
+    var h = '<button class="aba' + (cont[0] ? "" : " zero") + '" role="tab" data-i="-1" aria-selected="' + (E.aba < 0) + '"><span>Todos</span><span class="c">' + cont[0] + "</span></button>";
+    SECOES.forEach(function (s, i) {
+      h += '<button class="aba' + (cont[i + 1] ? "" : " zero") + '" role="tab" data-i="' + i + '" aria-selected="' + (E.aba === i) + '" title="Seção ' + (i + 1) + ": " + esc(s.longo) + '">' +
+        '<span class="n">' + (i + 1) + '</span><span class="curto">' + esc(s.curto) + '</span><span class="longo">' + esc(s.longo) + '</span><span class="c">' + cont[i + 1] + "</span></button>";
+    });
+    $("abas").innerHTML = h;
+  }
+
+  function badgePeso(b) {
+    return b.tamanho != null && b.tamanho > PESADO
+      ? '<span class="peso" title="Arquivo pesado (' + fmtPeso(b.tamanho) + '): pode demorar pra inserir">' + ICONE_ALERTA + fmtPeso(b.tamanho) + "</span>" : "";
+  }
+  function autorTxt(b) {
+    return b.meu ? '<span class="autor seu">seu</span>' : (b.autor ? '<span class="autor">por ' + esc(b.autor) + "</span>" : "");
+  }
+  function cardHtml(b) {
+    var img = b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy" decoding="async">' : '<span class="sem-img">sem imagem</span>';
+    var tag = E.aba < 0 && b.si >= 0 ? '<span class="sec-tag" title="Seção ' + (b.si + 1) + ": " + esc(SECOES[b.si].longo) + '">' + (b.si + 1) + "</span>" : "";
+    return '<button class="card" data-a="' + esc(b.arquivo) + '" title="' + esc(b.arquivo + (b.completa ? "  ·  " + b.completa : "")) + '">' +
+      '<span class="tile">' + img + tag + badgePeso(b) + "</span>" +
+      '<span class="nome">' + esc(b.nome) + "</span>" +
+      '<span class="meta">' + (b.destaque ? '<span class="med">' + esc(b.destaque) + "</span>" : "") + autorTxt(b) + "</span></button>";
+  }
+  function linhaHtml(b) {
+    var img = b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy" decoding="async">' : "";
+    var sub = [b.categoria, b.meu ? "seu" : (b.autor ? "por " + b.autor : "")].filter(Boolean).join(" · ");
+    return '<button class="linha" data-a="' + esc(b.arquivo) + '" title="' + esc(b.arquivo + (b.completa ? "  ·  " + b.completa : "")) + '">' +
+      '<span class="mini">' + img + "</span>" +
+      '<span class="corpo"><span class="nome">' + esc(b.nome) + '</span><span class="sub">' + esc(sub) + "</span></span>" +
+      '<span class="dir">' + (b.destaque ? '<span class="med">' + esc(b.destaque) + "</span>" : "") + badgePeso(b) +
+      (E.aba < 0 && b.si >= 0 ? '<span class="sec-n" title="' + esc(SECOES[b.si].longo) + '">' + (b.si + 1) + "</span>" : "") + "</span></button>";
+  }
+
+  function render(rolarTopo) {
+    var r = consulta();
+    renderAbas(r.cont);
+    var meus = E.blocos.filter(function (b) { return b.meu; }).length;
+    var comPeso = E.blocos.filter(function (b) { return b.tamanho != null; }).length;
+    var leves = E.blocos.filter(function (b) { return b.tamanho != null && b.tamanho < LEVE; }).length;
+    var fm = $("f-meus"), fl = $("f-leves");
+    fm.setAttribute("aria-pressed", E.meus); fm.disabled = !meus && !E.meus; fm.title = meus ? "Só os blocos que você adicionou" : "Você ainda não adicionou blocos";
+    $("f-meus-n").textContent = meus ? meus : "";
+    fl.setAttribute("aria-pressed", E.leves); fl.disabled = !comPeso;
+    fl.title = comPeso ? "Arquivos com menos de 5 MB (inserem mais rápido)" : "Sem dado de peso: o plugin precisa mandar o tamanho de cada .skp";
+    $("f-leves-n").textContent = comPeso ? leves : "";
+    $("conta").textContent = r.vis.length + (r.vis.length === E.blocos.length ? " blocos" : " de " + E.blocos.length);
+    $("q").parentNode.classList.toggle("tem", !!E.q);
+    var h;
+    if (!r.vis.length) {
+      var filtrado = E.q || E.meus || E.leves || E.aba >= 0;
+      h = '<div class="vazio-total"><b>' + (E.blocos.length ? "Nenhum bloco encontrado" : "Catálogo vazio") + "</b>" +
+        (E.blocos.length ? (E.aba >= 0 && r.total ? "Há " + r.total + " em outras seções." : "Tente outro termo ou tire um filtro.") : "Confira a pasta do catálogo em ⋯ > Trocar pasta.") +
+        (filtrado && E.blocos.length ? '<br><button id="limpar-tudo">Limpar busca e filtros</button>' : "") + "</div>";
+    } else if (E.vista === "lista") h = '<div class="lista">' + r.vis.map(linhaHtml).join("") + "</div>";
+    else h = '<div class="grade">' + r.vis.map(cardHtml).join("") + "</div>";
+    $("conteudo").innerHTML = h;
+    if (rolarTopo) $("conteudo").scrollTop = 0;
+    $("v-grade").setAttribute("aria-pressed", E.vista === "grade");
+    $("v-lista").setAttribute("aria-pressed", E.vista === "lista");
+    var rev = E.aud ? E.aud.sem.length + E.aud.dups.length : 0;
+    $("rev-n").textContent = rev; $("btn-revisar").style.display = rev ? "" : "none";
+  }
+
+  function larg() {
+    var w = app.clientWidth;
+    app.setAttribute("data-larg", w < 340 ? "p" : (w < 860 ? "m" : "g"));
+    campoQ.placeholder = w >= 560 ? "Buscar por nome, categoria ou medida (ex.: balcão, 1,00 × 0,50)" : (w < 340 ? "Nome ou medida" : "Nome, categoria ou medida");
+  }
+
+  /* ---------- toast ---------- */
+  var tToast = null;
+  function toast(msg, erro) {
+    var t = $("toast"); t.textContent = msg; t.className = "on" + (erro ? " erro" : "");
+    clearTimeout(tToast); tToast = setTimeout(function () { t.className = ""; }, erro ? 4200 : 2400);
+  }
+
+  /* ---------- inserir ---------- */
+  function inserir(el) {
+    var arq = el.getAttribute("data-a");
+    var b = E.blocos.filter(function (x) { return x.arquivo === arq; })[0];
+    Array.prototype.forEach.call(document.querySelectorAll(".inserindo"), function (x) { x.classList.remove("inserindo"); });
+    el.classList.add("inserindo");
+    setTimeout(function () { el.classList.remove("inserindo"); }, 1500);
+    toast("Clique no modelo para posicionar “" + (b ? b.nome : arq) + "”");
+    sketchup.inserir(arq);
+  }
+
+  /* ---------- eventos da tela principal ---------- */
+  campoQ.addEventListener("input", function () { E.q = campoQ.value; render(true); });
+  $("limpar").addEventListener("click", function () { campoQ.value = ""; E.q = ""; render(true); campoQ.focus(); });
+  $("abas").addEventListener("click", function (e) {
+    var b = e.target.closest(".aba"); if (!b) return;
+    E.aba = parseInt(b.getAttribute("data-i"), 10); render(true);
+  });
+  $("f-meus").addEventListener("click", function () { E.meus = !E.meus; render(true); });
+  $("f-leves").addEventListener("click", function () { E.leves = !E.leves; render(true); });
+  function definirVista(v) { E.vista = v; try { localStorage.setItem("stand1_vista", v); } catch (e) {} render(false); }
+  $("v-grade").addEventListener("click", function () { definirVista("grade"); });
+  $("v-lista").addEventListener("click", function () { definirVista("lista"); });
+  $("conteudo").addEventListener("click", function (e) {
+    if (e.target.id === "limpar-tudo") { campoQ.value = ""; E.q = ""; E.meus = false; E.leves = false; E.aba = -1; render(true); campoQ.focus(); return; }
+    var c = e.target.closest("[data-a]"); if (c) inserir(c);
+  });
+  campoQ.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { var p = $("conteudo").querySelector("[data-a]"); if (p) { e.preventDefault(); p.focus(); } }
+  });
+  $("conteudo").addEventListener("keydown", function (e) {
+    var el = document.activeElement; if (!el || !el.hasAttribute("data-a")) return;
+    if (e.key === "ArrowUp" && el === $("conteudo").querySelector("[data-a]")) { e.preventDefault(); campoQ.focus(); return; }
+    var todos = Array.prototype.slice.call($("conteudo").querySelectorAll("[data-a]")), i = todos.indexOf(el), n = null;
+    if (e.key === "ArrowRight") n = todos[i + 1];
+    else if (e.key === "ArrowLeft") n = todos[i - 1];
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      var cols = E.vista === "lista" ? 1 : Math.max(1, Math.round($("conteudo").querySelector(".grade").clientWidth / el.offsetWidth));
+      n = todos[i + (e.key === "ArrowDown" ? cols : -cols)];
+    }
+    if (n) { e.preventDefault(); n.focus(); n.scrollIntoView({ block: "nearest" }); }
+  });
+
+  /* ---------- menu ⋯ ---------- */
+  function menu(abrir) { $("menu").classList.toggle("aberto", abrir); if (abrir) $("menu-info").textContent = (E.versao ? "Plugin v" + E.versao + "\n" : "") + (E.pasta || ""); }
+  $("btn-mais").addEventListener("click", function (e) { e.stopPropagation(); menu(!$("menu").classList.contains("aberto")); });
+  $("menu").addEventListener("click", function (e) {
+    var a = e.target.getAttribute("data-acao"); if (!a) return;
+    menu(false);
+    if (a === "pasta") sketchup.escolher_pasta();
+    else if (a === "abrir") sketchup.abrir_pasta();
+    else if (a === "atualizar") sketchup.pronto();
+    else if (a === "update") sketchup.verificar_atualizacao();
+    else if (a === "tema") window.trocarTema();
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest("#menu")) menu(false); });
+
+  /* ---------- camadas ---------- */
+  function camadaAberta() { return $("cam-form").classList.contains("aberta") || $("cam-aud").classList.contains("aberta"); }
+  function fecharCamadas() {
+    $("cam-form").classList.remove("aberta"); $("cam-aud").classList.remove("aberta"); F = null; campoQ.focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if ($("menu").classList.contains("aberto")) { menu(false); return; }
+    if (camadaAberta()) { fecharCamadas(); return; }
+    if (E.q) { campoQ.value = ""; E.q = ""; render(true); }
+  });
+  window.addEventListener("focus", function () {
+    var a = document.activeElement;
+    if (!camadaAberta() && (!a || a === document.body)) campoQ.focus();
+  });
+  window.addEventListener("resize", larg);
+
+  /* =====================================================================
+     + ADICIONAR BLOCO (validação guiada)
+     ===================================================================== */
+  var RE_CHARS = /[\\\/:*?"<>|#]/g;
+
+  function dimsForm() { return F.girar ? [F.dims[1], F.dims[0], F.dims[2]] : F.dims; }
+  function sufixoMedida() { var d = dimsForm(); return fmtM(d[0]) + " x " + fmtM(d[1]) + " m"; }
+
+  function arquivosRaiz() {
+    var m = {};
+    E.blocos.forEach(function (b) { if (b.arquivo.indexOf("/") < 0) m[sem_acento(b.arquivo)] = true; });
+    return m;
+  }
+
+  function validarForm() {
+    var s = F.sec, mob = s === IDX_MOB, st = {};
+    var nome = $("f-nome").value.replace(/\s+/g, " ").trim();
+    // 1. seção
+    st.sec = s >= 0 ? { ok: true } : { ok: false, msg: F.tocou.sec ? "Escolha uma das 7 seções." : "" };
+    // 2. nome
+    var n = { ok: false, msg: "", fix: null };
+    if (!nome) { n.msg = F.tocou.nome ? "Falta o nome do bloco." : ""; }
+    else if (RE_CHARS.test(nome)) {
+      RE_CHARS.lastIndex = 0;
+      n.msg = "Estes caracteres não podem ir no nome do arquivo: \\ / : * ? \" < > | #";
+      n.fix = { rot: "Tirar", fn: function (v) { return v.replace(RE_CHARS, ""); } };
+    } else if (/\(\d+\)|#\d+/.test(nome)) {
+      var suf = (nome.match(/\(\d+\)|#\d+/) || [""])[0];
+      n.msg = "Tire o “" + suf + "”: ele marca uma cópia, não um bloco novo.";
+      n.fix = { rot: "Tirar " + suf, fn: function (v) { return v.replace(/\s*(\(\d+\)|#\d+)/g, ""); } };
+    } else if (s >= 0 && RE_MED_UNID.test(nome)) {
+      n.msg = mob ? "A medida entra sozinha no fim do nome (" + sufixoMedida() + "). Tire a que você digitou."
+                  : "Medida no nome só vale em Mobiliário. Tire do nome.";
+      n.fix = { rot: "Tirar medida", fn: function (v) { return v.replace(new RegExp(RE_MED_UNID.source, "ig"), "").replace(/\s{2,}/g, " ").trim(); } };
+    } else if (nome.length < 2) { n.msg = "Nome curto demais."; }
+    else {
+      var final = nome + (mob ? " " + sufixoMedida() : "");
+      if (final.length > 100) n.msg = "Nome comprido demais (" + final.length + " de 100 letras).";
+      else if (arquivosRaiz()[sem_acento(final + ".skp")]) n.msg = "Já existe “" + final + ".skp” no catálogo. Mude o nome (ex.: cor ou material).";
+      else { n.ok = true; n.final = final; }
+    }
+    st.nome = n;
+    // 3. categoria
+    var cat = $("f-cat").value.replace(/\s+/g, " ").trim();
+    st.cat = cat ? (cat.length > 40 ? { ok: false, msg: "Categoria comprida demais." } : { ok: true, cat: cat }) : { ok: false, msg: F.tocou.cat ? "Escolha ou digite a categoria." : "" };
+    // 4. autor
+    var autor = $("f-autor").value.replace(/\s+/g, " ").trim();
+    st.autor = autor ? { ok: true, autor: autor } : { ok: false, msg: F.tocou.autor ? "Falta seu nome (aparece pros colegas)." : "" };
+    return st;
+  }
+
+  function pintarPasso(id, s) {
+    var p = $("p-" + id), b = $("b-" + id), erro = !s.ok && !!s.msg;
+    p.className = "passo" + (s.ok ? " certo" : (erro ? " erro" : ""));
+    b.innerHTML = s.ok ? ICONE_OK : (erro ? "!" : ({ sec: 1, nome: 2, cat: 3, autor: 4 })[id]);
+    var m = $("m-" + id); m.innerHTML = "";
+    if (s.msg) {
+      m.appendChild(document.createTextNode(s.msg));
+      if (s.fix) {
+        var btn = document.createElement("button"); btn.className = "fix"; btn.type = "button"; btn.textContent = s.fix.rot;
+        btn.addEventListener("click", function () { var i = $("f-nome"); i.value = s.fix.fn(i.value); i.focus(); atualizarForm(); });
+        m.appendChild(btn);
+      }
+    }
+  }
+
+  function atualizarForm() {
+    if (!F) return;
+    var st = validarForm(), mob = F.sec === IDX_MOB, d = dimsForm();
+    ["sec", "nome", "cat", "autor"].forEach(function (k) { pintarPasso(k, st[k]); });
+    $("f-suf").style.display = mob ? "" : "none"; $("f-suf").textContent = sufixoMedida();
+    $("f-selinfo").textContent = "Selecionado no modelo: " + d.map(function (v) { return String(v).replace(".", ","); }).join(" x ") + " cm (L x P x A)";
+    $("d-nome").innerHTML = F.sec < 0 ? "Escolha a seção primeiro: Mobiliário leva a medida no nome, as outras não."
+      : (mob ? "Escreva só o nome. A medida <b>" + esc(sufixoMedida()) + "</b> entra sozinha, como o Memorial espera."
+             : "Sem medida no nome: o Memorial já mostra a medida de " + esc(SECOES[F.sec].longo) + ".");
+    var cats = {}; E.blocos.forEach(function (b) { if (b.categoria && (F.sec < 0 || b.si === F.sec)) cats[b.categoria] = 1; });
+    $("f-cats").innerHTML = Object.keys(cats).sort().map(function (c) { return '<option value="' + esc(c) + '">'; }).join("");
+    var todas = {}; E.blocos.forEach(function (b) { if (b.categoria) todas[b.categoria] = 1; });
+    var c = $("f-cat").value.trim();
+    $("d-cat").textContent = c && !todas[c] ? "Categoria nova: ela passa a existir ao salvar." : "";
+    $("f-resumo").innerHTML = st.nome.ok && st.sec.ok
+      ? 'Será salvo como <b>' + esc(st.nome.final) + ".skp</b> na seção <b>" + (F.sec + 1) + " · " + esc(SECOES[F.sec].longo) + "</b>" + (st.cat.ok ? ", categoria <b>" + esc(st.cat.cat) + "</b>" : "") + "."
+      : "O resumo aparece quando a seção e o nome estiverem certos.";
+    var faltam = [];
+    if (!st.sec.ok) faltam.push("seção"); if (!st.nome.ok) faltam.push("nome"); if (!st.cat.ok) faltam.push("categoria"); if (!st.autor.ok) faltam.push("seu nome");
+    var tudo = !faltam.length;
+    $("f-ok").disabled = !tudo || F.salvando;
+    $("f-falta").textContent = tudo ? "Tudo certo." : "Falta acertar: " + faltam.join(", ") + ".";
+    $("f-falta").className = "falta" + (F.tentou && !tudo ? " erro" : "");
+    Array.prototype.forEach.call($("f-secoes").children, function (b) { b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-i"), 10) === F.sec)); });
+    return st;
+  }
+
+  function abrir_form(d) {
+    if (!d || d.erro) { toast((d && d.erro) || "Não foi possível ler a seleção.", true); return; }
+    F = { dims: [d.x, d.y, d.z], girar: !!d.girar, sec: E.aba >= 0 ? E.aba : -1, tocou: {}, tentou: false, salvando: false };
+    $("f-secoes").innerHTML = SECOES.map(function (s, i) {
+      return '<button type="button" class="secbtn" data-i="' + i + '" aria-pressed="false"><span class="n">' + (i + 1) + "</span>" + esc(s.longo) + "</button>";
+    }).join("");
+    $("f-nome").value = d.nome || ""; $("f-cat").value = ""; $("f-autor").value = d.autor || ""; $("f-girar").checked = F.girar;
+    atualizarForm();
+    $("cam-form").classList.add("aberta");
+    (F.sec < 0 ? $("f-secoes").firstChild : $("f-nome")).focus();
+  }
+  $("f-secoes").addEventListener("click", function (e) {
+    var b = e.target.closest(".secbtn"); if (!b || !F) return;
+    F.sec = parseInt(b.getAttribute("data-i"), 10); F.tocou.sec = true; atualizarForm();
+    if (!$("f-nome").value.trim()) $("f-nome").focus();
+  });
+  $("f-nome").addEventListener("input", function () { if (F) { F.tocou.nome = true; atualizarForm(); } });
+  $("f-cat").addEventListener("input", function () { if (F) { F.tocou.cat = true; atualizarForm(); } });
+  $("f-autor").addEventListener("input", function () { if (F) { F.tocou.autor = true; atualizarForm(); } });
+  $("f-nome").addEventListener("blur", function () { if (F) { F.tocou.nome = true; atualizarForm(); } });
+  $("f-cat").addEventListener("blur", function () { if (F) { F.tocou.cat = true; atualizarForm(); } });
+  $("f-autor").addEventListener("blur", function () { if (F) { F.tocou.autor = true; atualizarForm(); } });
+  $("f-girar").addEventListener("change", function () { if (F) { F.girar = $("f-girar").checked; atualizarForm(); } });
+  $("f-fechar").addEventListener("click", fecharCamadas);
+  $("f-cancelar").addEventListener("click", fecharCamadas);
+  $("cam-form").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && !$("f-ok").disabled) $("f-ok").click();
+  });
+  $("f-ok").addEventListener("click", function () {
+    if (!F) return;
+    F.tentou = true;
+    var st = atualizarForm();
+    if (!(st.sec.ok && st.nome.ok && st.cat.ok && st.autor.ok)) return;
+    F.salvando = true; $("f-ok").disabled = true; $("f-ok").textContent = "Salvando…";
+    // mesmo formato que o biblioteca.rb já aceita (nome completo, seção em maiúsculas)
+    sketchup.adicionar(JSON.stringify({ nome: st.nome.final, secao: SECOES[F.sec].nome, categoria: st.cat.cat, girar: F.girar, autor: st.autor.autor }));
+  });
+  function adicionado(r) {
+    $("f-ok").textContent = "Salvar no catálogo";
+    if (F) F.salvando = false;
+    if (!r || !r.ok) { toast((r && r.erro) || "Não foi possível salvar.", true); if (F) atualizarForm(); return; }
+    var si = F ? F.sec : -1;
+    fecharCamadas();
+    campoQ.value = r.nome; E.q = r.nome; E.meus = false; E.leves = false; E.aba = si;
+    render(true);
+    toast("Bloco “" + r.nome + "” adicionado");
+  }
+
+  /* =====================================================================
+     REVISAR (somente leitura): sem seção e duplicatas (1)/(2)
+     ===================================================================== */
+  function auditar() {
+    var sem = E.blocos.filter(function (b) { return b.si < 0; });
+    var grupos = {}, ordem = [];
+    E.blocos.forEach(function (b) {
+      var base = b.arquivo.split("/").pop().replace(/\.skp$/i, "");
+      var m = RE_SUFIXO_FIM.exec(base);
+      var raiz = base.replace(RE_SUFIXO_FIM, "").trim();
+      var chave = sem_acento(raiz).replace(/\s+/g, " ");
+      if (!grupos[chave]) { grupos[chave] = { chave: chave, nome: raiz, membros: [] }; ordem.push(chave); }
+      grupos[chave].membros.push({ b: b, suf: m ? m[0].trim() : "" });
+    });
+    var dups = ordem.map(function (k) { return grupos[k]; }).filter(function (g) { return g.membros.some(function (m) { return m.suf; }); });
+    dups.forEach(function (g) {
+      g.temOriginal = g.membros.some(function (m) { return !m.suf; });
+      g.membros.sort(function (a, b) { return (a.suf || "").localeCompare(b.suf || ""); });
+    });
+    dups.sort(function (a, b) { return b.membros.length - a.membros.length || a.nome.localeCompare(b.nome, "pt"); });
+    return { sem: sem, dups: dups, inferidas: E.blocos.filter(function (b) { return b.inferida; }).length };
+  }
+
+  function miniAud(b) { return '<span class="mini">' + (b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy" decoding="async">' : "") + "</span>"; }
+  function motivoSem(b) { return b.secao ? "Seção não reconhecida: “" + b.secao + "”" : "Sem seção no catálogo"; }
+
+  function renderAud() {
+    var A = E.aud || { sem: [], dups: [], inferidas: 0 };
+    $("a-sem-n").textContent = A.sem.length; $("a-dup-n").textContent = A.dups.length;
+    $("a-sem").setAttribute("aria-pressed", E.audAba === "sem"); $("a-dup").setAttribute("aria-pressed", E.audAba === "dup");
+    var h = "";
+    if (E.audAba === "sem") {
+      h += '<p class="aud-nota">Blocos que não entram em nenhuma das 7 abas. Só lista: a seção vem do campo “secao” do catalogo.json (ou do meus_blocos_*.json).' +
+        (A.inferidas ? " Mais " + A.inferidas + " bloco(s) de STANDS PRONTOS entram na seção 7 pela pasta/categoria, mesmo sem seção gravada." : "") + "</p>";
+      h += A.sem.length ? A.sem.map(function (b) {
+        return '<div class="aud-lin">' + miniAud(b) + '<div class="t"><b title="' + esc(b.arquivo) + '">' + esc(b.nomeOrig) + "</b><span>" + esc(b.arquivo) + (b.categoria ? " · " + esc(b.categoria) : "") + '</span></div><span class="tag alerta">' + esc(motivoSem(b)) + "</span></div>";
+      }).join("") : '<div class="vazio-total"><b>Tudo tem seção</b></div>';
+    } else {
+      h += '<p class="aud-nota">Arquivos com sufixo <b>(1)</b>, <b>(2)</b> ou <b>#1</b> no nome, agrupados pelo nome sem o sufixo. Normalmente são cópias do Drive/Windows. Só lista: nada é apagado.</p>';
+      h += A.dups.length ? A.dups.map(function (g) {
+        return '<div class="grupo"><h4>' + esc(g.nome) + '<span class="tag">' + g.membros.length + " arquivo" + (g.membros.length > 1 ? "s" : "") + "</span>" +
+          (g.temOriginal ? "" : '<span class="tag alerta">sem o original, só cópia</span>') + "</h4>" +
+          g.membros.map(function (m) {
+            var b = m.b, base = b.arquivo.split("/").pop();
+            return '<div class="aud-lin">' + miniAud(b) + '<div class="t"><b title="' + esc(b.arquivo) + '">' + esc(base) + "</b><span>" +
+              esc((b.si >= 0 ? (b.si + 1) + " · " + SECOES[b.si].longo : "sem seção") + (b.categoria ? " · " + b.categoria : "") + (b.tamanho != null ? " · " + fmtPeso(b.tamanho) : "")) + "</span></div>" +
+              (m.suf ? '<span class="tag alerta">cópia ' + esc(m.suf) + "</span>" : '<span class="tag orig">original</span>') + "</div>";
+          }).join("") + "</div>";
+      }).join("") : '<div class="vazio-total"><b>Nenhuma duplicata (1)/(2)</b></div>';
+    }
+    $("a-corpo").innerHTML = h;
+  }
+  $("btn-revisar").addEventListener("click", function () { E.audAba = "sem"; renderAud(); $("cam-aud").classList.add("aberta"); $("a-voltar").focus(); });
+  $("a-sem").addEventListener("click", function () { E.audAba = "sem"; renderAud(); });
+  $("a-dup").addEventListener("click", function () { E.audAba = "dup"; renderAud(); });
+  $("a-fechar").addEventListener("click", fecharCamadas);
+  $("a-voltar").addEventListener("click", fecharCamadas);
+  $("a-copiar").addEventListener("click", function () {
+    var A = E.aud; if (!A) return;
+    var linhas = ["arquivo\tnome\tseção\tcategoria\tmotivo"];
+    if (E.audAba === "sem") A.sem.forEach(function (b) { linhas.push([b.arquivo, b.nomeOrig, b.secao, b.categoria, motivoSem(b)].join("\t")); });
+    else A.dups.forEach(function (g) { g.membros.forEach(function (m) { linhas.push([m.b.arquivo, m.b.nomeOrig, m.b.secao, m.b.categoria, m.suf ? "cópia " + m.suf + " de “" + g.nome + "”" : "original de “" + g.nome + "”"].join("\t")); }); });
+    var txt = linhas.join("\n");
+    function ok() { toast("Lista copiada (" + (linhas.length - 1) + " linhas)"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, copiarAntigo);
+    else copiarAntigo();
+    function copiarAntigo() { var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (e) { toast("Não consegui copiar", true); } document.body.removeChild(t); }
+  });
+
+  /* =====================================================================
+     API que o Ruby chama (mesmos nomes do biblioteca.html atual)
+     ===================================================================== */
+  function carregar(d) {
+    d = d || {};
+    E.blocos = (d.blocos || []).map(prep).sort(function (a, b) { return a.ordem.localeCompare(b.ordem, "pt", { numeric: true }); });
+    E.pasta = d.pasta || ""; E.versao = d.versao || ""; E.semIndice = !!d.sem_indice;
+    E.aud = auditar();
+    var av = "";
+    if (d.erro) av = esc(d.erro);
+    else if (d.sem_indice) av = "Esta pasta não tem <b>catalogo.json</b>: os blocos aparecem sem seção e sem miniatura.";
+    $("aviso").innerHTML = av;
+    larg(); render(true);
+    if (!camadaAberta()) campoQ.focus();
+  }
+
+  /* tema: lembra a escolha; na 1ª vez segue o Windows */
+  (function () {
+    var salvo = null; try { salvo = localStorage.getItem("stand1_tema"); } catch (e) {}
+    var escuro = salvo ? salvo === "escuro" : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    function aplicar() { document.body.classList.toggle("escuro", escuro); $("menu-tema").textContent = escuro ? "Modo claro" : "Modo noturno"; }
+    window.trocarTema = function () { escuro = !escuro; try { localStorage.setItem("stand1_tema", escuro ? "escuro" : "claro"); } catch (e) {} aplicar(); };
+    aplicar();
+    try { var v = localStorage.getItem("stand1_vista"); if (v === "lista" || v === "grade") E.vista = v; } catch (e) {}
+  })();
+
+  $("btn-add").addEventListener("click", function () { sketchup.preparar_adicionar(); });
+
+  window.carregar = carregar;
+  window.abrir_form = abrir_form;
+  window.adicionado = adicionado;
+  window.STAND1_UI = { estado: E, consulta: consulta, parseQuery: parseQuery, prep: prep, auditar: auditar, larg: larg, render: render }; // só pra depurar
+  window.addEventListener("load", function () { larg(); sketchup.pronto(); });
+})();
+</script>
+
+<script id="preview-js">
+/* =====================================================================
+   PREVIEW-ONLY: simula a ponte do SketchUp, gera dados de exemplo e lê a
+   pasta real do catálogo (só leitura, tudo dentro do navegador).
+   ===================================================================== */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var DEMO_PASTA = "H:/Meu Drive/CATALOGO STAND1  (exemplo, fictício)";
+  var modo = "demo", realCarregado = null, eu = "";
+
+  /* ---------- miniaturas de exemplo (caixas isométricas, só pra testar o enquadramento) ---------- */
+  function sh(hex, f) {
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    function c(v) { return Math.max(0, Math.min(255, Math.round(v * f))); }
+    return "rgb(" + c(r) + "," + c(g) + "," + c(b) + ")";
+  }
+  function P(x, y, z) { return [(x - y) * 0.866, (x + y) * 0.5 - z]; }
+  function bx(o, x, y, z, w, d, h, c) {
+    o.push({ p: [P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], f: sh(c, 0.92) });
+    o.push({ p: [P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)], f: sh(c, 0.72) });
+    o.push({ p: [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], f: sh(c, 1.1) });
+  }
+  function cil(o, cx, cy, z, r, h, c) {
+    var C = P(cx, cy, z), rx = 1.2247 * r, ry = 0.7071 * r;
+    o.push({ e: [C[0], C[1], rx, ry], f: sh(c, 0.7) });
+    o.push({ p: [[C[0] - rx, C[1]], [C[0] + rx, C[1]], [C[0] + rx, C[1] - h], [C[0] - rx, C[1] - h]], f: sh(c, 0.85) });
+    o.push({ e: [C[0], C[1] - h, rx, ry], f: sh(c, 1.1) });
+  }
+  var FORMAS = {
+    caixa: function (o, d, c) { bx(o, 0, 0, 0, d[0], d[1], d[2], c); },
+    balcao: function (o, d, c) { bx(o, 0, 0, 0, d[0], d[1], d[2] - 3, c); bx(o, -1.5, -1.5, d[2] - 3, d[0] + 3, d[1] + 3, 3, "#e9e4da"); },
+    mesa: function (o, d, c) { bx(o, d[0] / 2 - 3, d[1] / 2 - 3, 0, 6, 6, d[2] - 3, "#8d94a0"); bx(o, 0, 0, d[2] - 3, d[0], d[1], 3, c); },
+    redonda: function (o, d, c) { cil(o, d[0] / 2, d[0] / 2, 0, 4, d[2] - 3, "#8d94a0"); cil(o, d[0] / 2, d[0] / 2, d[2] - 3, d[0] / 2, 3, c); },
+    cadeira: function (o, d, c) { [[0, 0], [d[0] - 3, 0], [0, d[1] - 3], [d[0] - 3, d[1] - 3]].forEach(function (p) { bx(o, p[0], p[1], 0, 3, 3, 42, "#8d94a0"); }); bx(o, 0, 0, 42, d[0], d[1], 4, c); bx(o, 0, 0, 46, d[0], 3, 38, c); },
+    sofa: function (o, d, c) { bx(o, 0, 0, 0, d[0], d[1], 24, c); bx(o, 0, 0, 24, d[0], 12, 30, c); bx(o, 0, 12, 24, 10, d[1] - 12, 10, c); bx(o, d[0] - 10, 12, 24, 10, d[1] - 12, 10, c); },
+    banner: function (o, d, c) { bx(o, 0, 0, 0, d[0], d[1] + 10, 4, "#4b4f5c"); bx(o, 0, 3, 4, d[0], d[1], d[2] - 4, c); bx(o, 6, 3 + d[1], 40, d[0] - 12, 0.3, d[2] - 80, "#ffffff"); },
+    planta: function (o, d, c) { bx(o, 8, 8, 0, 24, 24, 30, "#b8a898"); o.push({ e: [P(20, 20, 70)[0], P(20, 20, 70)[1], 26, 30], f: "#4f9d5d" }); o.push({ e: [P(20, 20, 95)[0] + 8, P(20, 20, 95)[1], 18, 22], f: "#5fb06c" }); },
+    tv: function (o, d, c) { bx(o, d[0] / 2 - 15, d[1] / 2 - 10, 0, 30, 20, 3, "#3a3d48"); bx(o, d[0] / 2 - 2, d[1] / 2 - 2, 3, 4, 4, 30, "#3a3d48"); bx(o, 0, 0, 33, d[0], 5, d[2] - 33, "#1b1d25"); },
+    luz: function (o, d, c) { bx(o, 0, 0, 0, d[0], d[1], d[2], c); bx(o, d[0] * 0.2, d[1] * 0.2, d[2], d[0] * 0.6, d[1] * 0.6, 3, "#fff2a8"); },
+    stand: function (o, d, c) { bx(o, 0, 0, 0, d[0], d[1], 4, "#d8d9de"); bx(o, 0, 0, 4, d[0], 6, d[2], c); bx(o, 0, 6, 4, 6, d[1] * 0.6, d[2], c); bx(o, d[0] * 0.55, d[1] * 0.55, 4, d[0] * 0.3, 30, 90, "#f3efe6"); bx(o, 12, 12, d[2] + 4, d[0] - 24, 4, 14, "#e6398a"); }
+  };
+  function miniDemo(forma, dims, cor) {
+    var ops = []; (FORMAS[forma] || FORMAS.caixa)(ops, dims, cor || "#b9c1cf");
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ops.forEach(function (op) {
+      if (op.p) op.p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+      else { x0 = Math.min(x0, op.e[0] - op.e[2]); x1 = Math.max(x1, op.e[0] + op.e[2]); y0 = Math.min(y0, op.e[1] - op.e[3]); y1 = Math.max(y1, op.e[1] + op.e[3]); }
+    });
+    var W = 200, H = 150, m = 16, s = Math.min((W - 2 * m) / (x1 - x0), (H - 2 * m) / (y1 - y0)), ox = (W - (x1 - x0) * s) / 2 - x0 * s, oy = (H - (y1 - y0) * s) / 2 - y0 * s;
+    function t(q) { return (q[0] * s + ox).toFixed(1) + "," + (q[1] * s + oy).toFixed(1); }
+    var g = '<ellipse cx="' + (W / 2) + '" cy="' + (oy + y1 * s).toFixed(1) + '" rx="' + (((x1 - x0) * s) / 2 * 0.9).toFixed(1) + '" ry="5" fill="rgba(0,0,0,.10)"/>';
+    ops.forEach(function (op) {
+      if (op.p) g += '<polygon points="' + op.p.map(t).join(" ") + '" fill="' + op.f + '" stroke="rgba(0,0,0,.18)" stroke-width=".6" stroke-linejoin="round"/>';
+      else g += '<ellipse cx="' + (op.e[0] * s + ox).toFixed(1) + '" cy="' + (op.e[1] * s + oy).toFixed(1) + '" rx="' + (op.e[2] * s).toFixed(1) + '" ry="' + (op.e[3] * s).toFixed(1) + '" fill="' + op.f + '" stroke="rgba(0,0,0,.18)" stroke-width=".6"/>';
+    });
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '">' + g + "</svg>");
+  }
+
+  function demoBlocos() {
+    var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var L = [];
+    function add(secao, cat, nome, forma, d, cor, o) {
+      o = o || {};
+      var mb = o.mb != null ? o.mb : 0.2 + rnd() * 3.6;
+      var arq = (o.sub ? o.sub + "/" : "") + nome + ".skp";
+      L.push({ arquivo: arq, nome: o.nomeJson != null ? o.nomeJson : nome, secao: secao, categoria: cat,
+               medida: d && !o.semMedida ? d.join(" x ") + " cm" : "", tamanho: Math.round(mb * 1048576),
+               img: miniDemo(forma, d || [60, 60, 60], cor), adicionado_por: o.por || undefined });
+    }
+    var M = "MOBILIÁRIO", ES = "ESTRUTURAS", RV = "REVESTIMENTOS", CV = "COMUNICAÇÃO VISUAL", EQ = "EQUIPAMENTOS", EL = "ELÉTRICA", SP = "STANDS PRONTOS";
+    add(M, "Balcões", "Balcão MDF 1,00 x 0,50 m", "balcao", [100, 50, 90], "#f2efe8");
+    add(M, "Balcões", "Balcão MDF 1,50 x 0,50 m", "balcao", [150, 50, 90], "#f2efe8");
+    add(M, "Balcões", "Balcão MDF 0,50 x 0,50 m", "balcao", [50, 50, 90], "#f2efe8");
+    add(M, "Balcões", "Balcão MDF 0,50 x 0,50 m (1)", "balcao", [50, 50, 90], "#f2efe8");
+    add(M, "Balcões", "Balcão recepção em L 2,00 x 1,50 m", "balcao", [200, 150, 105], "#e9ecf5", { por: "Gabriel", mb: 3.1 });
+    add(M, "Balcões", "Balcão com nicho 1,20 x 0,60 m", "balcao", [120, 60, 95], "#d9c7a6", { por: "Fagner" });
+    add(M, "Balcões", "Balcão vitrine de vidro 1,00 x 0,50 m", "balcao", [100, 50, 100], "#cfe6ef", { mb: 11.4 });
+    add(M, "Mesas", "Mesa de reunião 1,20 x 0,70 m", "mesa", [120, 70, 75], "#e6e1d6");
+    add(M, "Mesas", "Mesa de reunião 1,20 x 0,70 m (1)", "mesa", [120, 70, 75], "#e6e1d6");
+    add(M, "Mesas", "Mesa de reunião 1,20 x 0,70 m (2)", "mesa", [120, 70, 75], "#e6e1d6");
+    add(M, "Mesas", "Mesa redonda 0,80 x 0,80 m", "redonda", [80, 80, 75], "#f4f1ea", { por: "Gabriel" });
+    add(M, "Bistrôs", "Bistrô alto 0,60 x 0,60 m", "redonda", [60, 60, 105], "#222630");
+    add(M, "Bistrôs", "Banqueta alta 0,33 x 0,30 m", "cadeira", [33, 30, 75], "#2d313d", { por: "Fagner" });
+    add(M, "Cadeiras", "Cadeira Eames 0,46 x 0,52 m", "cadeira", [46, 52, 82], "#f3f3f1");
+    add(M, "Cadeiras", "Cadeira Tulip branca 0,50 x 0,50 m", "cadeira", [50, 50, 80], "#fafafa");
+    add(M, "Cadeiras", "Cadeira Tulip preta 0,50 x 0,50 m", "cadeira", [50, 50, 80], "#23252d");
+    add(M, "Poltronas e puffs", "Poltrona Barcelona 0,70 x 0,70 m", "cadeira", [70, 70, 75], "#6a4a38", { mb: 6.3 });
+    add(M, "Poltronas e puffs", "Poltrona Barcelona 0,70 x 0,70 m (2)", "cadeira", [70, 70, 75], "#6a4a38", { mb: 6.3 });
+    add(M, "Poltronas e puffs", "Puff redondo 0,40 x 0,40 m", "redonda", [40, 40, 42], "#e6398a", { por: "Gabriel" });
+    add(M, "Sofás e bancos", "Sofá 2 lugares 1,60 x 0,80 m", "sofa", [160, 80, 80], "#8a97b0", { mb: 7.8 });
+    add(M, "Sofás e bancos", "Sofá 3 lugares 2,10 x 0,85 m", "sofa", [210, 85, 80], "#7c8aa6", { mb: 9.4 });
+    add(M, "Expositores e apoio", "Expositor de parede 1,00 x 0,30 m", "caixa", [100, 30, 200], "#efe7d8");
+    add(M, "Expositores e apoio", "Cachepot 0,40 x 0,40 m", "planta", [40, 40, 100], "#b8a898");
+    add(M, "Expositores e apoio", "Nicho expositor 0,60 x 0,30 m", "caixa", [60, 30, 120], "#e8dfcf", { por: "Fagner" });
+    add(ES, "Octanorm", "Parede Octanorm TS 1,00 x 2,20 m", "stand", [100, 8, 220], "#f0f0f0", { semMedida: true });
+    add(ES, "Octanorm", "Testeira Octanorm 1,00 x 0,70 m", "caixa", [100, 6, 70], "#e9ebef");
+    add(ES, "Octanorm", "Porta Octanorm", "caixa", [100, 6, 220], "#dfe3ea");
+    add(ES, "Estruturas", "Teto grid Z500 4,00 x 3,00 m", "caixa", [400, 300, 17], "#c9ced8", { mb: 5.2 });
+    add(ES, "Estruturas", "Montante 2,20 m", "caixa", [5, 5, 220], "#bfc5d0", { semMedida: true });
+    add(RV, "Revestimentos", "Painel ripado MDF 1,00 x 2,20 m", "caixa", [100, 4, 220], "#c9a26b");
+    add(RV, "Revestimentos", "Painel TS branco 1,00 x 2,20 m", "caixa", [100, 4, 220], "#f6f6f6");
+    add(RV, "Revestimentos", "Piso elevado 1,00 x 1,00 m", "caixa", [100, 100, 8], "#cdb892", { mb: 2.0 });
+    add(CV, "Comunicação visual", "Banner roll-up 0,85 x 2,00 m", "banner", [85, 8, 200], "#4a5fd1");
+    add(CV, "Comunicação visual", "Banner roll-up 0,85 x 2,00 m (1)", "banner", [85, 8, 200], "#4a5fd1");
+    add(CV, "Comunicação visual", "Totem lona 0,60 x 2,00 m", "banner", [60, 20, 200], "#e6398a", { por: "Gabriel" });
+    add(CV, "Comunicação visual", "Logo letra caixa 1,20 m", "caixa", [120, 4, 40], "#ffffff", { semMedida: true });
+    add(EQ, "Equipamentos", "TV 50 pol com suporte", "tv", [112, 30, 70], "#1b1d25");
+    add(EQ, "Equipamentos", "Frigobar", "caixa", [50, 50, 85], "#d7dae0");
+    add(EQ, "Equipamentos", "Geladeira expositora vertical", "caixa", [70, 70, 190], "#e4e7ec", { mb: 12.7 });
+    add(EQ, "Equipamentos", "Ar-condicionado split", "caixa", [90, 20, 30], "#f4f5f7");
+    add(EQ, "Equipamentos", "Ilha de exposição refrigerada 1,20 x 0,70 m", "balcao", [120, 70, 90], "#cfd6e2", { mb: 4.4 });
+    add(EL, "Elétrica", "Ponto de tomada", "caixa", [8, 8, 8], "#f1f1f1");
+    add(EL, "Elétrica", "Spot LED trilho", "luz", [12, 12, 14], "#2a2d38");
+    add(EL, "Elétrica", "Refletor 50W", "luz", [20, 12, 24], "#2a2d38");
+    add(EL, "Elétrica", "Quadro de energia", "caixa", [40, 15, 50], "#9aa2b2", { por: "Fagner" });
+    add(SP, "Stands prontos", "Stand 3x3 básico", "stand", [300, 300, 250], "#f2f2f2", { sub: "STANDS PRONTOS", mb: 14.2, semMedida: true });
+    add(SP, "Stands prontos", "Stand 4x4 em L", "stand", [400, 400, 250], "#e8ecf7", { sub: "STANDS PRONTOS", mb: 22.6, semMedida: true });
+    add(SP, "Stands prontos", "Stand 6x3 com depósito", "stand", [600, 300, 290], "#f6efe6", { sub: "STANDS PRONTOS", mb: 38.1, semMedida: true });
+    add(SP, "Stands prontos", "Stand 3x3 café", "stand", [300, 300, 250], "#efe0cf", { sub: "STANDS PRONTOS", mb: 9.6, semMedida: true });
+    // sem seção (ou seção que o plugin não conhece)
+    add("", "Outros", "Cachepot grande", "planta", [50, 50, 120], "#b8a898", { semMedida: true });
+    add("", "Outros", "Bloco teste", "caixa", [50, 50, 50], "#cccccc", { semMedida: true });
+    add("", "Outros", "Luminária pendente", "luz", [30, 30, 40], "#222630", { semMedida: true });
+    add("MOVEIS", "Mesas", "Mesa de apoio 0,40 x 0,40 m", "mesa", [40, 40, 50], "#e8e4da");
+    add("", "Stands prontos", "Stand 3x6 antigo", "stand", [300, 600, 250], "#f2f2f2", { sub: "STANDS PRONTOS", mb: 17.9, semMedida: true });
+    return { pasta: DEMO_PASTA, versao: "1.8.2", blocos: L };
+  }
+
+  /* ---------- ponte "sketchup" simulada ---------- */
+  var SELECOES = {
+    mob: { nome: "Balcão MDF (1)", x: 100, y: 50, z: 90, girar: false },
+    banner: { nome: "Banner roll-up", x: 85, y: 4, z: 200, girar: false },
+    nada: { erro: "Selecione UM grupo ou componente no modelo e clique de novo em + Adicionar bloco." }
+  };
+  var ultimoPed = null;
+  window.sketchup = {
+    pronto: function () { recarregar(); },
+    inserir: function (a) { console.log("[sketchup.inserir]", a); },
+    preparar_adicionar: function () {
+      var s = JSON.parse(JSON.stringify(SELECOES[$("pv-sel").value]));
+      if (!s.erro) s.autor = eu;
+      window.abrir_form(s);
+    },
+    adicionar: function (json) {
+      ultimoPed = JSON.parse(json); console.log("[sketchup.adicionar] (simulado, nada gravado)", ultimoPed);
+      setTimeout(function () {
+        var st = window.STAND1_UI.estado, b = {
+          arquivo: ultimoPed.nome + ".skp", nome: ultimoPed.nome, secao: ultimoPed.secao, categoria: ultimoPed.categoria, medida: "",
+          tamanho: 1.4 * 1048576, img: miniDemo("caixa", [80, 50, 80], "#9fb4e8"), adicionado_por: ultimoPed.autor, meu: true
+        };
+        var d = fonteAtual(); d.blocos.push(b); window.carregar(d);
+        window.adicionado({ ok: true, nome: ultimoPed.nome, arquivo: b.arquivo });
+      }, 350);
+    },
+    escolher_pasta: function () { $("pv-dir").click(); },
+    abrir_pasta: function () { alert("Preview: abriria a pasta no Explorer."); },
+    verificar_atualizacao: function () { alert("Preview: checaria a versão do plugin."); }
+  };
+
+  /* ---------- fonte de dados: exemplo ou pasta real ---------- */
+  var demo = null;
+  function fonteAtual() { if (modo === "real" && realCarregado) return realCarregado; if (!demo) demo = demoBlocos(); return demo; }
+  function marcarMeus(d) {
+    d.blocos.forEach(function (b) { b.meu = !!eu && b.adicionado_por === eu; });
+    return d;
+  }
+  function recarregar() { window.carregar(marcarMeus(fonteAtual())); }
+  function status(txt, real) { var s = $("pv-status"); s.textContent = txt; s.className = "pv-status " + (real ? "real" : "demo"); }
+  function preencherEu(d) {
+    var autores = {}; d.blocos.forEach(function (b) { if (b.adicionado_por) autores[b.adicionado_por] = 1; });
+    var nomes = Object.keys(autores).sort();
+    $("pv-eu").innerHTML = '<option value="">(ninguém)</option>' + nomes.map(function (n) { return '<option>' + n.replace(/[&<>"]/g, "") + "</option>"; }).join("");
+    var guardado = ""; try { guardado = localStorage.getItem("pv_eu") || ""; } catch (e) {}
+    eu = nomes.indexOf(guardado) >= 0 ? guardado : (modo === "demo" ? "Gabriel" : "");
+    $("pv-eu").value = eu;
+  }
+  $("pv-eu").addEventListener("change", function () { eu = this.value; try { localStorage.setItem("pv_eu", eu); } catch (e) {} recarregar(); });
+  $("pv-exemplo").addEventListener("click", function () { modo = "demo"; status("DADOS DE EXEMPLO (fictícios)", false); preencherEu(fonteAtual()); recarregar(); });
+
+  /* ---------- largura da janela ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".pv-barra [data-w]"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".pv-barra [data-w]"), function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      var w = b.getAttribute("data-w"), j = $("pv-janela");
+      j.classList.toggle("livre", w === "livre"); j.style.width = w === "livre" ? "" : w + "px";
+      window.STAND1_UI.larg();
+    });
+  });
+  window.addEventListener("resize", function () { document.documentElement.style.setProperty("--pv-h", $("pv-barra").offsetHeight + "px"); });
+  document.documentElement.style.setProperty("--pv-h", $("pv-barra").offsetHeight + "px");
+
+  /* ---------- pasta real (somente leitura) ---------- */
+  function lerTexto(f) { return f.text(); }
+  function sobe(p) { return p.replace(/\\/g, "/"); }
+
+  $("pv-abrir-pasta").addEventListener("click", function () { $("pv-dir").value = ""; $("pv-dir").click(); });
+  $("pv-dir").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    if (!files.length) return;
+    status("Lendo a pasta…", true);
+    carregarPasta(files).then(function (d) {
+      realCarregado = d; modo = "real";
+      status("DADOS REAIS: " + d.blocos.length + " blocos · " + d.pasta, true);
+      preencherEu(d); recarregar();
+    }, function (err) { status("Erro ao ler a pasta: " + err.message, false); });
+  });
+
+  function carregarPasta(files) {
+    // acha o catalogo.json mais raso: a raiz do catálogo é a pasta dele
+    var jsons = files.filter(function (f) { return /(^|\/)catalogo\.json$/i.test(sobe(f.webkitRelativePath)); })
+      .sort(function (a, b) { return a.webkitRelativePath.split("/").length - b.webkitRelativePath.split("/").length; });
+    var base = jsons.length ? sobe(jsons[0].webkitRelativePath).replace(/catalogo\.json$/i, "") : sobe(files[0].webkitRelativePath).split("/")[0] + "/";
+    var mapa = {}, rels = [];
+    files.forEach(function (f) {
+      var p = sobe(f.webkitRelativePath);
+      if (p.toLowerCase().indexOf(base.toLowerCase()) !== 0) return;
+      var rel = p.slice(base.length); mapa[rel.toLowerCase()] = { f: f, rel: rel }; rels.push(rel);
+    });
+    var meusArq = rels.filter(function (r) { return r.indexOf("/") < 0 && /^meus_blocos.*\.json$/i.test(r); });
+    var lerJson = function (rel) { return lerTexto(mapa[rel.toLowerCase()].f).then(function (t) { return JSON.parse(t.replace(/^\uFEFF/, "")); }); };
+    var pCat = mapa["catalogo.json"] ? lerJson("catalogo.json") : Promise.resolve(null);
+    var pMeus = Promise.all(meusArq.map(function (r) { return lerJson(r).catch(function () { return { blocos: [] }; }); }));
+    return Promise.all([pCat, pMeus]).then(function (res) {
+      var cat = res[0], meus = res[1], indice = {};
+      if (cat) (cat.blocos || []).forEach(function (b) { indice[sobe(b.arquivo)] = b; });
+      meus.forEach(function (m) { (m.blocos || []).forEach(function (b) { var k = sobe(b.arquivo); if (!indice[k]) indice[k] = b; }); });
+      // igual ao biblioteca.rb: .skp da raiz + os do índice em subpasta que existem
+      var arqs = rels.filter(function (r) { return r.indexOf("/") < 0 && /\.skp$/i.test(r); });
+      Object.keys(indice).forEach(function (a) { if (a.indexOf("/") >= 0 && mapa[a.toLowerCase()]) arqs.push(mapa[a.toLowerCase()].rel); });
+      var vistos = {}, blocos = [];
+      arqs.forEach(function (a) {
+        if (vistos[a]) return; vistos[a] = 1;
+        var b = indice[a] || { arquivo: a, nome: a.split("/").pop().replace(/\.skp$/i, ""), categoria: "Outros", secao: "", medida: "" };
+        var out = {}; Object.keys(b).forEach(function (k) { out[k] = b[k]; });
+        out.arquivo = a; out.tamanho = mapa[a.toLowerCase()].f.size;
+        var mini = b.mini ? mapa[sobe(b.mini).toLowerCase()] : null;
+        out.img = mini ? URL.createObjectURL(mini.f) : null;
+        blocos.push(out);
+      });
+      return { pasta: base.replace(/\/$/, ""), versao: "preview", blocos: blocos, sem_indice: !cat };
+    });
+  }
+
+  $("pv-abrir-json").addEventListener("click", function () { $("pv-json").value = ""; $("pv-json").click(); });
+  $("pv-json").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    lerTexto(f).then(function (t) {
+      var j = JSON.parse(t.replace(/^\uFEFF/, "")), blocos = (j.blocos || []).map(function (b) { var o = {}; Object.keys(b).forEach(function (k) { o[k] = b[k]; }); o.img = null; o.tamanho = null; return o; });
+      realCarregado = { pasta: "(só catalogo.json) " + f.name, versao: "preview", blocos: blocos }; modo = "real";
+      status("DADOS REAIS (só o json, sem miniatura nem peso): " + blocos.length + " blocos", true);
+      preencherEu(realCarregado); recarregar();
+    }).catch(function (e) { status("Não consegui ler o json: " + e.message, false); });
+  });
+
+  preencherEu(fonteAtual());
+})();
+</script>
+</body>
+</html>
